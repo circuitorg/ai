@@ -1,0 +1,4 @@
+.DS_Store
+node_modules/
+.circuit/
+examples/*/circuit-sdk.d.ts

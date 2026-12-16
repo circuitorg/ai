@@ -1,0 +1,11 @@
+# Placeholder UUID for local checks; run `circuit new --name <name>` and copy your code over before publishing.
+agentId = "00000000-0000-4000-8000-000000000001"
+name = "BTC Momentum"
+tagline = "Longs BTC on 24h momentum"
+category = "quant"
+walletVmFamily = "evm"
+
+[startingAsset]
+network = "hypercore"
+asset = "0" # HyperCore USDC
+minimumAmount = "12"

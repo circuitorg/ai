@@ -1,0 +1,29 @@
+{
+  "name": "circuit",
+  "description": "Self-custodial AI trading with passkey controls for swaps, perps, lending, and prediction markets.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Selv Labs, Inc.",
+    "email": "support@selvlabs.com",
+    "url": "https://circuit.org"
+  },
+  "homepage": "https://docs.circuit.org",
+  "repository": "https://github.com/circuitorg/ai",
+  "license": "MIT",
+  "keywords": [
+    "circuit",
+    "trading",
+    "defi",
+    "perps",
+    "swaps",
+    "mcp",
+    "agent-skills"
+  ],
+  "icon": "./assets/icon.png",
+  "privacyPolicyUrl": "https://circuit.org/legal#privacy-policy",
+  "termsOfServiceUrl": "https://circuit.org/legal#terms-of-service",
+  "supportUrl": "https://docs.circuit.org/support",
+  "documentationUrl": "https://docs.circuit.org",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json"
+}

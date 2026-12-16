@@ -1,0 +1,10 @@
+# Smithery remote MCP manifest for Circuit (https://circuit.org)
+# Account MCP authenticates via OAuth 2.1 + PKCE with passkey consent (no static API key required).
+
+startCommand:
+  type: http
+  url: https://api.circuit.org/mcp
+  configSchema:
+    type: object
+    properties: {}
+  exampleConfig: {}

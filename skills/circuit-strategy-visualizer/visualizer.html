@@ -1,0 +1,1673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Circuit Strategy Visualizer</title>
+<style>
+  :root {
+    --c-page: #000000;
+    --c-panel: #201f1e;
+    --c-raised: #2d2c2b;
+    --c-control: #3a3937;
+    --c-control-hover: #474644;
+    --c-line: #2d2c2b;
+    --c-outline: #757570;
+    --c-ink: #ffffff;
+    --c-ink2: #b5b5b0;
+    --c-muted: #969690;
+    --c-accent: #ffe628;
+    --c-accent-hover: #ebd218;
+    --c-accent-ink: #000000;
+    --c-gain: #00d624;
+    --c-loss: #ed7088;
+    --c-warn: #ff8120;
+    --c-mark0: #4066fc;
+    --c-mark1: #7d52fe;
+    --c-1: var(--c-mark0);
+    --c-2: var(--c-gain);
+    --c-3: var(--c-mark1);
+    --c-4: var(--c-warn);
+    --c-5: var(--c-loss);
+    --c-6: #14b8a6;
+    color-scheme: dark;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --c-page: #ffffff;
+      --c-panel: #f4f3ef;
+      --c-raised: #eae9e4;
+      --c-control: #e2e1dc;
+      --c-control-hover: #d6d5cf;
+      --c-line: #e5e4de;
+      --c-outline: #c8c7c1;
+      --c-ink: #000000;
+      --c-ink2: #52514d;
+      --c-muted: #595954;
+      --c-gain: #008a17;
+      --c-loss: #c42b4a;
+      --c-warn: #c75000;
+      --focus: #000000;
+      color-scheme: light;
+    }
+    :root:not([data-theme="dark"]) .v-pill.p-bear { color: #ffffff; }
+  }
+  :root[data-theme="light"] {
+    --c-page: #ffffff;
+    --c-panel: #f4f3ef;
+    --c-raised: #eae9e4;
+    --c-control: #e2e1dc;
+    --c-control-hover: #d6d5cf;
+    --c-line: #e5e4de;
+    --c-outline: #c8c7c1;
+    --c-ink: #000000;
+    --c-ink2: #52514d;
+    --c-muted: #595954;
+    --c-gain: #008a17;
+    --c-loss: #c42b4a;
+    --c-warn: #c75000;
+    --focus: #000000;
+    color-scheme: light;
+  }
+  :root {
+    --bg-panel: var(--c-panel);
+    --bg-raised: var(--c-raised);
+    --bg-chart: var(--c-page);
+    --fg: var(--c-ink);
+    --fg-sub: var(--c-ink2);
+    --fg-muted: var(--c-muted);
+    --line: var(--c-line);
+    --outline: var(--c-outline);
+    --bd-line: var(--outline);
+    --c-danger: var(--loss);
+    --accent: var(--c-accent);
+    --accent-ink: var(--c-accent-ink);
+    --focus: var(--accent);
+    --gain: var(--c-gain);
+    --loss: var(--c-loss);
+    --warn: var(--c-warn);
+    --font-ui: "ABC Diatype", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-code: "ABC Diatype Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--fg);
+    font-family: var(--font-ui);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+  .shell { width: 100%; background: transparent; padding: 0; }
+  .mono { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+  .muted { color: var(--fg-muted); }
+  .hidden { display: none !important; }
+
+  /* Header */
+  .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .brand-left { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .brand-sq { width: 9px; height: 9px; background: var(--accent); flex-shrink: 0; }
+  .brand-title { font-size: 14px; font-weight: 500; letter-spacing: -0.01em; color: var(--fg); }
+  .tag { font-family: var(--font-code); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border: 1px solid var(--line); background: var(--bg-panel); color: var(--fg-muted); white-space: nowrap; }
+  .tag-accent { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .controls-right { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .btn {
+    appearance: none; border: 1px solid var(--line); background: var(--bg-raised); color: var(--fg);
+    font: inherit; font-weight: 500; padding: 6px 10px; min-height: 34px; cursor: pointer; white-space: nowrap;
+    border-radius: 0; transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+  }
+  .btn:hover { background: var(--c-control-hover, var(--bg-panel)); }
+  .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .btn[aria-pressed="true"] {
+    background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+  }
+
+  /* Thesis & Levers */
+  .thesis-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--bg-panel); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    padding: 8px 12px; margin-bottom: 8px; font-size: 0.875rem;
+  }
+  .thesis-txt { flex: 1 1 420px; color: var(--fg); }
+  .thesis-lbl { font-family: var(--font-code); font-weight: 500; text-transform: uppercase; letter-spacing: 0.05em; color: var(--fg-muted); margin-right: 6px; }
+  .levers-drawer { background: var(--bg-panel); border: 1px solid var(--line); padding: 10px 12px; margin-bottom: 8px; }
+  .levers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+  .lever-item { display: flex; gap: 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .lever-gate { font-weight: 500; color: var(--fg); white-space: nowrap; min-width: 118px; }
+  .lever-rule { color: var(--fg-muted); }
+
+  /* Error Banner */
+  .err-box {
+    background: color-mix(in srgb, var(--loss) 12%, var(--bg-panel));
+    border: 1px solid var(--loss); padding: 10px 12px; margin-bottom: 8px; color: var(--fg);
+  }
+  .err-title { font-family: var(--font-code); font-weight: 500; color: var(--loss); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+  .err-box ul { margin: 0; padding-left: 16px; }
+  .warn-box {
+    background: color-mix(in srgb, var(--warn) 12%, var(--bg-panel));
+    border: 1px solid var(--warn); padding: 10px 12px; margin-bottom: 8px; color: var(--fg);
+  }
+  .warn-box .err-title { color: var(--warn); }
+  .warn-box ul { margin: 0; padding-left: 16px; }
+
+  /* Scenario Preset Row */
+  .preset-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  #presetTabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .preset-left { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+  .prefix-lbl { font-weight: 500; color: var(--fg-muted); margin-right: 3px; }
+
+  /* Cards */
+  .card { background: var(--bg-panel); border: 1px solid var(--line); padding: 16px; margin-bottom: 12px; }
+  .card:last-child { margin-bottom: 0; }
+  .sec-hdr { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 9px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+  .sec-title { font-family: var(--font-code); font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; color: var(--fg-muted); }
+  .sec-meta { font-family: var(--font-code); color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  /* Scenario inputs */
+  .sec-hdr .sec-title { color: var(--fg); font-weight: 700; }
+  .l1-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px 24px; align-items: center; }
+  .sliders { display: grid; gap: 12px; align-content: start; align-self: stretch; }
+  .sliders + .sliders { padding-left: 18px; border-left: 1px solid var(--outline); }
+  .sliders:only-child { grid-column: 1 / -1; }
+  .sliders .sec-title { font-weight: 600; color: var(--fg-sub); }
+  .sliders:first-child .sel-lbl { flex-basis: 100%; color: var(--fg); }
+  .sliders:first-child .sel-opt { padding: 5px 9px; }
+  .sl-row { display: grid; grid-template-columns: minmax(95px, 39%) 1fr minmax(55px, auto); align-items: center; gap: 8px; }
+  .sl-lbl { color: var(--fg); }
+  .sl-val { text-align: right; font-family: var(--font-code); font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; height: 4px; background: var(--bg-raised); border: 1px solid var(--line); outline: none; cursor: pointer; margin: 0; border-radius: 0; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 10px; height: 16px; background: var(--accent); border: 1px solid #000000; cursor: pointer; border-radius: 0; }
+  input[type="range"]::-moz-range-thumb { width: 10px; height: 16px; background: var(--accent); border: 1px solid #000000; cursor: pointer; border-radius: 0; }
+  .sel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 2px; }
+  .sel-lbl { color: var(--fg-muted); margin-right: 2px; }
+
+  /* Decision */
+  .verdict-box { background: var(--bg-raised); border-left: 4px solid var(--signal); padding: 12px 14px; }
+  .verdict-top { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+  .v-pill { font: 700 0.875rem var(--font-code); padding: 4px 8px; text-transform: uppercase; background: var(--signal); color: var(--accent-ink); }
+  .p-bull { --signal: var(--gain); }
+  .p-bear { --signal: var(--loss); }
+  :root[data-theme="light"] .v-pill.p-bear { color: #ffffff; }
+  .p-warn { --signal: var(--accent); }
+  .p-cash { --signal: var(--fg-muted); }
+  .verdict-top .v-pill { font-size: 16px; }
+  #headline { font-size: 19px; line-height: 1.2; letter-spacing: -.02em; }
+  .v-why { margin-top: 7px; }
+  .outcome { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-top: 8px; }
+  .outcome > div { position: relative; border: 1px solid var(--line); padding: 7px 10px; }
+  .outcome > div + div::before { content: "→"; position: absolute; top: 50%; left: -12px; transform: translate(-50%,-50%); color: var(--fg-sub); }
+  .outcome > div:nth-child(2) { border-color: var(--signal); background: color-mix(in srgb, var(--signal) 8%, transparent); }
+  .outcome .sec-title { display: block; color: var(--fg-sub); margin-bottom: 2px; }
+  .subhead { margin: 12px 0 5px; }
+  .gates-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(205px,100%),1fr)); gap: 5px; }
+  @media (min-width: 641px) and (max-width: 810px) {
+    .gates-grid:has(> :nth-child(4):last-child) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  }
+  .gate-card { background: var(--bg-raised); border: 1px solid var(--line); padding: 9px 10px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+  .gate-meta { min-width: 0; }
+  .gate-lbl { font-weight: 500; color: var(--fg); display: block; line-height: 1.25; }
+  .gate-read { font-family: var(--font-code); color: var(--fg-muted); display: block; line-height: 1.25; font-variant-numeric: tabular-nums; }
+  .g-badge { font-family: var(--font-code); font-weight: 500; padding: 1.5px 5px; text-transform: uppercase; max-width: 100%; border: 1px solid transparent; }
+
+  .kpis-grid { display: grid; gap: 5px; }
+  .kpi-tile { background: var(--bg-raised); border: 1px solid var(--line); padding: 6px 8px; }
+  .kpi-lbl { font-family: var(--font-code); color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-family: var(--font-code); font-weight: 500; color: var(--fg); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .pos-num { color: var(--gain); }
+  .neg-num { color: var(--loss); }
+
+  /* Portfolio change */
+  .note-strip { background: var(--bg-raised); border-left: 2px solid var(--outline); padding: 5px 9px; margin-bottom: 8px; color: var(--fg-sub); }
+  .alloc-hdr, .alloc-row { display: grid; grid-template-columns: 1.3fr 1.5fr 1fr; align-items: center; gap: 10px; }
+  .alloc-hdr { font-family: var(--font-code); color: var(--fg-muted); text-transform: uppercase; letter-spacing: 0.04em; padding: 0 2px 5px; border-bottom: 1px solid var(--line); }
+  .alloc-row { padding: 10px 2px; border-bottom: 1px solid var(--line); }
+  .alloc-row, .alloc-hdr { border-left: 3px solid transparent; padding-left: 9px; }
+  .alloc-row.changed { border-left-color: var(--change); }
+  .unchanged .asset-name, .unchanged .wt-txt span { color: var(--fg-sub); }
+  .unchanged .dual-bar { opacity: .45; }
+  .trade { display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; }
+  .delta { font: 600 0.875rem var(--font-code); color: var(--change); padding: 2px 5px; border: 1px solid currentColor; }
+  .alloc-row:last-child { border-bottom: none; }
+  .asset-name { font-weight: 500; color: var(--fg); display: block; }
+  .asset-sub { color: var(--fg-muted); display: block; line-height: 1.25; }
+  .dual-bar { display: grid; gap: 3px; margin-top: 3px; }
+  .db-track { position: relative; height: 6px; background: var(--bg-chart); border: 1px solid var(--line); overflow: hidden; }
+  .db-cur { height: 100%; background: var(--fg-muted); opacity: 0.78; }
+  .db-tgt { height: 100%; }
+  .wt-txt { font-family: var(--font-code); font-variant-numeric: tabular-nums; }
+  .wt-warn { color: var(--warn); }
+  .act-cell { display: flex; flex-direction: column; align-items: flex-end; }
+  .act-pill { font-family: var(--font-code); font-weight: 500; padding: 2px 6px; white-space: nowrap; border: 1px solid transparent; }
+  .act-sub { color: var(--fg-muted); line-height: 1.25; margin-top: 2px; text-align: right; }
+  .act-buy { background: color-mix(in srgb, var(--gain) 14%, transparent); color: var(--gain); border-color: color-mix(in srgb, var(--gain) 45%, transparent); }
+  .act-short, .act-exit { background: color-mix(in srgb, var(--loss) 14%, transparent); color: var(--loss); border-color: color-mix(in srgb, var(--loss) 45%, transparent); }
+  .act-trim, .act-warn { background: color-mix(in srgb, var(--warn) 14%, transparent); color: var(--warn); border-color: color-mix(in srgb, var(--warn) 45%, transparent); }
+  .act-tp, .act-wait { background: color-mix(in srgb, var(--c-mark0) 16%, transparent); color: var(--fg); border-color: color-mix(in srgb, var(--c-mark0) 50%, transparent); }
+  .act-hold { background: var(--bg-raised); color: var(--fg-muted); border-color: var(--line); }
+
+  /* Sensitivity */
+  .legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; color: var(--fg-muted); margin-bottom: 6px; }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-sw { width: 12px; height: 2px; display: inline-block; }
+  .chart-frame { width: 100%; background: var(--bg-chart); border: 1px solid var(--line); padding: 4px 2px; }
+  .chart-frame:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .chart-frame svg { display: block; width: 100%; user-select: none; }
+  .chart-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 6px; font-family: var(--font-code); color: var(--fg); font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 640px) {
+    .l1-grid, .levers-grid { grid-template-columns: 1fr; }
+    .sliders + .sliders { padding: 10px 0 0; border-left: none; border-top: 1px solid var(--line); }
+    .gates-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .gate-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .outcome { gap: 12px; }
+    .outcome > div { padding: 6px; }
+    .outcome > div + div::before { left: -7px; }
+    .alloc-hdr, .alloc-row { grid-template-columns: 1.15fr 1.3fr 1fr; gap: 6px; }
+  }
+  .shell { overflow-wrap: anywhere; }
+  .shell, .shell * { min-width: 0; }
+  .thesis-txt .mono { white-space: nowrap; }
+  .standalone { background: var(--c-page); }
+  .standalone body { padding: clamp(8px, 2vw, 20px); }
+  .standalone .shell { max-width: 900px; margin: auto; }
+  .tag, .btn, .act-pill, .lever-gate, .v-pill { white-space: normal; }
+  input[type="range"]:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+  .sel-opt { padding: 3px 8px; }
+  .kpis-grid { grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr)); }
+  .lever-item { flex-direction: column; gap: 2px; }
+  .levers-drawer ul { padding-left: 16px; margin: 4px 0 0; }
+  .levers-grid + .sec-title { margin-top: 10px; }
+  .signed::after { content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--outline); }
+  .clip { color: var(--warn); font: 0.875rem var(--font-code); }
+  .role { display: inline-block; font: 0.875rem var(--font-code); text-transform: uppercase; padding: 1px 4px; border: 1px solid currentColor; margin: 2px 0; }
+  .role-asset { color: var(--gain); }
+  .role-cash { color: var(--fg-sub); }
+  .role-notional { color: var(--warn); }
+  .role-liability { color: var(--loss); }
+  .compact table { width: 100%; border-collapse: collapse; text-align: left; }
+  .compact td, .compact th { padding: 4px 6px; border-bottom: 1px solid var(--line); }
+  .compact th { color: var(--fg-muted); font-weight: 500; }
+  .compact td:last-child, .compact th:last-child { text-align: right; }
+  .compact ol { padding: 0 0 0 20px; margin: 0; }
+  .compact li { padding: 4px; }
+  .trace, .diff { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; }
+  .trace > :first-child { flex: 1 1 180px; }
+  .ok { font: 0.875rem var(--font-code); color: var(--gain); }
+  .warn-ok { font: 0.875rem var(--font-code); color: var(--warn); }
+  .compare { border-left: 2px solid var(--accent); margin-top: 10px; padding-left: 10px; }
+  .diff > div { flex: 1 1 150px; }
+  .diff > div:first-child { display: flex; flex: 1.3 1 195px; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .diff .mono { display: block; }
+  .chart-frame svg { height: auto; }
+  @media (max-width: 500px) {
+    .alloc-row, .alloc-hdr { grid-template-columns: 1fr 1.3fr .9fr; padding-left: 6px; }
+    .preset-left, #presetTabs { width: 100%; }
+    #presetTabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .btn { padding: 6px; }
+    .verdict-box { padding: 10px; }
+    #headline { font-size: 16px; }
+    .outcome { grid-template-columns: 1fr; gap: 6px; }
+    .outcome > div + div::before { display: none; }
+    .compact td, .compact th { padding: 4px; }
+    .card { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top-bar">
+    <div class="brand-left">
+      <span class="brand-sq" aria-hidden="true"></span>
+      <span class="brand-title" id="hdrName">Strategy Visualizer</span>
+      <span class="tag hidden" id="hdrBadge"></span>
+      <span class="tag tag-accent">HYPOTHETICAL</span>
+    </div>
+    <div class="controls-right">
+      <button type="button" class="btn hidden" id="btnLevers" aria-expanded="false">Rules &amp; Assumptions &#9662;</button>
+      <button type="button" class="btn hidden" id="btnTheme">Light Mode</button>
+    </div>
+  </div>
+
+  <div class="err-box hidden" id="valErrors" role="alert"></div>
+  <main hidden>
+  <div class="thesis-bar">
+    <div class="thesis-txt"><span class="thesis-lbl">Thesis</span><span id="thesisText"></span><span class="muted mono" id="thesisMeta"></span></div>
+  </div>
+  <div class="levers-drawer hidden" id="leversDrawer"></div>
+
+  <div class="preset-row">
+    <div class="preset-left">
+      <span class="prefix-lbl">Try a scenario:</span>
+      <div id="presetTabs"></div>
+    </div>
+    <div class="controls-right">
+      <button type="button" class="btn hidden" id="btnReset">Reset</button>
+      <button type="button" class="btn" id="btnPin" aria-pressed="false">Pin baseline</button>
+    </div>
+  </div>
+
+  <section class="card" id="inputs">
+    <div class="sec-hdr">
+      <span class="sec-title" id="l1Title"></span>
+      <span class="sec-meta" id="l1Meta"></span>
+    </div>
+    <div class="l1-grid" id="controlsMount"></div>
+  </section>
+
+  <section class="card" id="decision">
+    <div class="sec-hdr"><span class="sec-title">2. What the agent does</span></div>
+    <div class="verdict-box" id="hero" aria-live="polite">
+      <div class="verdict-top"><span class="v-pill" id="vPill"></span><strong id="headline"></strong></div>
+      <div class="v-why" id="vWhy"></div>
+    </div>
+    <div class="outcome hidden" id="outcome"></div>
+    <div class="sec-title subhead hidden" id="gatesTitle">Decision checks</div>
+    <div class="gates-grid hidden" id="gatesGrid"></div>
+    <div class="sec-title subhead hidden" id="kpisTitle">Key metrics</div>
+    <div class="kpis-grid hidden" id="kpisGrid"></div>
+  </section>
+
+  <div class="card hidden" id="bookCard">
+    <div class="sec-hdr">
+      <span class="sec-title" id="bookTitle">3. Portfolio change (before → after)</span>
+      <span class="sec-meta" id="bookMeta"></span>
+    </div>
+    <div id="bookBody">
+      <div class="note-strip hidden" id="bookNote"></div>
+      <div class="alloc-hdr" id="bookHdr">
+        <div></div><div></div><div style="text-align:right"></div>
+      </div>
+      <div id="bookRows"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="chartCard">
+    <div class="sec-hdr">
+      <span class="sec-title" id="chartTitle">4. Sensitivity &amp; tipping points</span>
+      <span class="sec-meta" id="chartMeta"></span>
+    </div>
+    <div class="legend-row hidden" id="chartLegend"></div>
+    <div class="chart-frame" id="chartFrame">
+      <svg id="chartSvg" viewBox="0 0 680 158" width="100%" role="img"></svg>
+    </div>
+    <div class="chart-foot">
+      <span id="footLeft"></span>
+      <span id="footRight" class="muted"></span>
+    </div>
+  </div>
+  </main>
+</div>
+
+<script id="strategy-spec" type="application/json">
+{
+  "name": "BTC Momentum",
+  "badge": "PERPS · HYPERLIQUID",
+  "cadence": "Hourly",
+  "thesis": "Go long BTC above its 24h opening price. Close the long at or below the open.",
+  "levers": [
+    {"gate":"Data availability","rule":"Wait if the latest price or the first hourly bar is missing."},
+    {"gate":"Position check","rule":"Keep a matching position unchanged. Close the entire long on a reversal, regardless of available USDC."},
+    {"gate":"New entries","rule":"Use 95% of the smaller of available USDC and the starting amount, if set, times isolated leverage. The opening action is keyed once per hour."}
+  ],
+  "assumptions": [
+    "The $95,000 BTC opening price and chart path are illustrative. Actual fills depend on Hyperliquid order book liquidity.",
+    "The demo assumes the starting amount covers the available USDC and the BTC market is available. It uses $12 as an illustrative entry threshold. The agent checks the live minimum plus one size step at the current price.",
+    "A held 1× long assumes about 95% posted isolated margin and 5% free cash until exit. Available USDC sizes new entries only. Fees, funding and account value changes are omitted."
+  ],
+  "l1Meta": "$12 example threshold",
+  "controls": [
+    {"id":"posState","group":"start","type":"select","label":"Existing position","default":0,"options":[{"label":"Flat (100% USDC)","value":0},{"label":"Holding Long 1.0×","value":1}]},
+    {"id":"usdcBal","label":"Available USDC","type":"slider","min":0,"max":300,"step":5,"default":100,"fmt":"${v:.0f}","group":"start"},
+    {"id":"btcMove","label":"BTC vs 24h open","type":"slider","min":-10,"max":10,"step":0.5,"default":3.5,"fmt":"{v:+.1f}%","group":"market"},
+    {"id":"leverage","label":"Next-entry leverage","type":"slider","min":1,"max":10,"step":1,"default":2,"fmt":"{v:.0f}×","group":"market"},
+    {"id":"priceFeed","type":"toggle","label":"Price & first bar","offLabel":"Missing","onLabel":"Ready","default":1,"group":"market"}
+  ],
+  "computed": [
+    ["openPx","95000"],
+    ["curPx","openPx * (1 + btcMove / 100)"],
+    ["ready","priceFeed == 1"],
+    ["rising","btcMove > 0"],
+    ["held","posState == 1"],
+    ["entry","ready && rising && !held"],
+    ["notional","entry ? usdcBal * 95 * leverage / 100 : 0"],
+    ["openGo","entry && notional >= 12"],
+    ["closeGo","ready && held && !rising"],
+    ["curLevPct","held ? 95 : 0"],
+    ["tgtLevPct","openGo ? 95 * leverage : closeGo ? 0 : curLevPct"],
+    ["curCash","held ? 5 : 100"],
+    ["tgtCash","openGo ? 5 : closeGo ? 100 : curCash"]
+  ],
+  "verdicts": [
+    {"when":"!ready","tone":"warn","pill":"WAIT","headline":"No trade · $0","text":"The price or first hourly bar is missing. The agent stops before reading positions."},
+    {"when":"closeGo","tone":"bear","pill":"CLOSE LONG","headline":"Close BTC Long","text":"BTC is at or below the 24h open. Close the full position regardless of available USDC."},
+    {"when":"held","tone":"cash","pill":"HOLD LONG","headline":"Keep BTC Long · $0 traded","text":"BTC is still above the open. The agent keeps the existing long at its original size."},
+    {"when":"openGo","tone":"bull","pill":"OPEN LONG","headline":"Buy ${notional:.2f} BTC Long","text":"BTC is {btcMove:+.1f}% above the open. Post ${usdcBal * 0.95:.2f} as isolated margin at {leverage}× leverage.","outcome":{"before":"{held ? 'BTC long 1× · 5% free' : 'Flat · $' + usdcBal + ' USDC'}","action":"Buy ${notional:.2f} notional","after":"Long {tgtLevPct}% · ${usdcBal * 0.05:.2f} free"}},
+    {"when":"entry","tone":"warn","pill":"WAIT","headline":"No trade · $0","text":"The proposed ${notional:.2f} long falls below the $12 minimum. Keep the full balance in USDC."},
+    {"when":true,"tone":"cash","pill":"STAY FLAT","headline":"No trade · $0","text":"BTC is at or below the 24h open. There is no long to close."}
+  ],
+  "gates": [
+    {"label":"Price & first bar","pass":"ready","reading":"{ready ? 'Available' : 'Missing'}"},
+    {"label":"Above open for entry","when":"ready && !held","pass":"rising","reading":"{btcMove:+.1f}%","limit":"> 0%"},
+    {"label":"Entry minimum","when":"entry","pass":"openGo","reading":"${notional:.2f}","limit":"≥ $12"}
+  ],
+  "kpis": [
+    {"label":"BTC reference","value":"{ready ? '$' + round(curPx) : 'Unavailable'}"},
+    {"label":"New entry size","value":"${openGo ? notional : 0:.2f}"},
+    {"label":"Target exposure","value":"{tgtLevPct > 0 ? 'LONG ' + tgtLevPct + '%' : 'Flat 0%'}"}
+  ],
+  "book": {
+    "note": "Notional measures BTC exposure. Free USDC excludes posted margin. A held long assumes 5% free until exit.",
+    "scaleMax": "max(100, tgtLevPct)",
+    "rows": [
+      {
+        "name": "BTC Perpetual",
+        "role": "notional",
+        "sub": "Isolated margin",
+        "curPct": "curLevPct",
+        "tgtPct": "tgtLevPct",
+        "curLabel": "{held ? 'LONG 95%' : 'Flat 0%'}",
+        "tgtLabel": "{tgtLevPct > 0 ? 'LONG ' + tgtLevPct + '%' : 'Flat 0%'}",
+        "act": "{closeGo ? 'CLOSE LONG' : openGo ? 'OPEN LONG' : 'NO ORDER'}",
+        "actTone": "closeGo ? 'exit' : openGo ? 'buy' : 'hold'",
+        "actSub": "{!ready ? 'Await data' : closeGo ? 'Full exit' : openGo ? 'Above open' : entry ? 'Below minimum' : 'Side matches'}"
+      },
+      {
+        "name": "Free USDC Reserve",
+        "role": "cash",
+        "curPct": "curCash",
+        "tgtPct": "tgtCash",
+        "curLabel": "CASH {curCash}%",
+        "tgtLabel": "CASH {tgtCash}%",
+        "tgtTone": "flat",
+        "act": "{openGo ? 'Post margin' : 'Release margin'}",
+        "actTone": "openGo ? 'trim' : closeGo ? 'buy' : 'hold'"
+      }
+    ],
+    "meta": "% of account value"
+  },
+  "chart": {
+    "type": "price",
+    "title": "4. BTC price vs the entry and exit threshold",
+    "meta": "{!ready ? 'Missing data · path ignored' : held ? 'Close at $95,000 or below' : 'Entry needs $12 notional at ' + leverage + '×'}",
+    "yMin": 84000,
+    "yMax": 106000,
+    "yFmt": "${v:.0f}",
+    "xLabels": [
+      "24h ago",
+      "12h",
+      "Now"
+    ],
+    "startVal": "openPx",
+    "endVal": "curPx",
+    "zoneAbove": "openPx",
+    "hLines": [
+      {
+        "y": "openPx",
+        "label": "24h open",
+        "color": "var(--warn)"
+      }
+    ],
+    "seriesLabel": "Hypothetical BTC price",
+    "footLeft": "Opening price $95,000",
+    "footRight": "{!ready ? 'No signal' : closeGo ? 'Exit' : held ? 'Hold' : openGo ? 'Entry allowed' : entry ? 'Below minimum' : 'Stay flat'}"
+  },
+  "defaultPreset": "breakout",
+  "presets": [
+    {"id":"breakout","tab":"1. Fresh Entry (+3.5%)","vals":{}},
+    {"id":"hold","tab":"2. Already Long (Hold)","vals":{"posState":1,"usdcBal":5,"btcMove":1.5}},
+    {"id":"reversal","tab":"3. Reversal Exit (-2.5%)","vals":{"posState":1,"usdcBal":5,"btcMove":-2.5}},
+    {"id":"min-guard","tab":"4. Below $12 Min","vals":{"usdcBal":5,"btcMove":0.5}},
+    {"id":"no-data","tab":"5. Missing Data","vals":{"priceFeed":0,"btcMove":0}}
+  ],
+  "outcome": {
+    "before": "{held ? 'BTC long 95% · 5% free' : 'Flat · $' + usdcBal + ' USDC'}",
+    "action": "{closeGo ? 'Sell entire long' : 'No order'}",
+    "after": "{tgtLevPct > 0 ? 'BTC long ' + tgtLevPct + '% · 5% free' : 'Flat · 100% USDC'}"
+  }
+}
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const finite = Number.isFinite;
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  const error = __err => ({ __err });
+  const failed = v => typeof v?.__err === "string";
+  const fail = message => { throw new Error(message); };
+  const funcs = Object.assign(Object.create(null), {
+    min: Math.min, max: Math.max, abs: Math.abs, round: Math.round, floor: Math.floor,
+    ceil: Math.ceil, sqrt: Math.sqrt, pow: Math.pow, clamp, if: (c, a, b) => c ? a : b
+  });
+  const cache = new Map();
+  // Compile syntax once. Identifier scope is checked separately for each field.
+  function compileExpr(src) {
+    if (cache.has(src)) return cache.get(src);
+    if (finite(src) || typeof src === "boolean") return { op: "value", value: src, ids: [] };
+    if (typeof src !== "string" || !src.trim()) fail("expected an expression");
+    const token = /\s*(?:((?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?)|([A-Za-z_]\w*)|'((?:\\.|[^'\\])*)'|([=!<>]=|&&|\|\||[()+*/%<>!?:,-]))/y;
+    const tokens = [], ids = new Set();
+    const input = src.trim();
+    while (token.lastIndex < input.length) {
+      const at = token.lastIndex, m = token.exec(input);
+      if (!m) fail("invalid token at " + (at + 1));
+      if (m[1] && !finite(+m[1])) fail("non-finite literal");
+      tokens.push(m[4] ?? (m[2] ? { id: m[2] } : { value: m[1] ? +m[1] : m[3].replace(/\\(.)/g, "$1") }));
+    }
+    let i = 0;
+    function take(op) {
+      if (tokens[i] !== op) return false;
+      i++;
+      return true;
+    }
+    const expect = op => { if (!take(op)) fail("expected " + op); };
+    function primary() {
+      const t = tokens[i++];
+      if (t === "(") { const node = ternary(); expect(")"); return node; }
+      if (["!", "+", "-"].includes(t)) return { op: "u" + t, a: primary() };
+      if (typeof t !== "object") fail("expected a value");
+      if (!t.id) return { op: "value", value: t.value };
+      const name = t.id;
+      if (name === "true" || name === "false") return { op: "value", value: name === "true" };
+      if (!take("(")) { ids.add(name); return { op: "id", name }; }
+      if (!Object.hasOwn(funcs, name)) fail("unknown function " + name);
+      const args = [];
+      if (!take(")")) {
+        do { args.push(ternary()); } while (take(","));
+        expect(")");
+      }
+      const many = name === "min" || name === "max";
+      if (many ? !args.length : args.length !== funcs[name].length) fail("wrong argument count for " + name);
+      return name === "if" ? { op: "?", a: args[0], b: args[1], c: args[2] } : { op: "call", name, args };
+    }
+    const levels = [["||"], ["&&"], ["==","!=","<","<=",">",">="], ["+","-"], ["*","/","%"]];
+    function binary(level) {
+      if (level === levels.length) return primary();
+      let node = binary(level + 1);
+      while (levels[level].includes(tokens[i])) {
+        node = { op: tokens[i++], a: node, b: binary(level + 1) };
+        if (level === 2 && levels[level].includes(tokens[i])) fail("chained comparison, use &&");
+      }
+      return node;
+    }
+    function ternary() {
+      const a = binary(0);
+      if (!take("?")) return a;
+      const b = ternary();
+      expect(":");
+      return { op: "?", a, b, c: ternary() };
+    }
+    const root = ternary();
+    if (i !== tokens.length) fail("unexpected trailing token");
+    root.ids = ids;
+    cache.set(src, root);
+    return root;
+  }
+
+  const numeric = v => finite(v) ? v : fail("expected a finite number");
+  const boolean = v => typeof v === "boolean" ? v : fail("expected a boolean");
+  function evaluate(expr, env) {
+    function read(n) {
+      const op = n.op;
+      if (op === "value") return n.value;
+      if (op === "id") {
+        if (!Object.hasOwn(env, n.name)) fail("unknown identifier " + n.name);
+        const v = env[n.name];
+        if (failed(v)) fail(v.__err);
+        if (typeof v === "string" || typeof v === "boolean") return v;
+        return numeric(v);
+      }
+      if (op === "call") {
+        const args = n.args.map(a => numeric(read(a)));
+        if (n.name === "sqrt" && args[0] < 0) fail("sqrt of a negative number");
+        if (n.name === "clamp" && args[1] > args[2]) fail("reversed clamp bounds");
+        return numeric(funcs[n.name](...args));
+      }
+      const a = read(n.a);
+      switch (op) {
+        case "?": return read(boolean(a) ? n.b : n.c);
+        case "&&": return boolean(a) && boolean(read(n.b));
+        case "||": return boolean(a) || boolean(read(n.b));
+        case "u!": return !boolean(a);
+        case "u-": return -numeric(a);
+        case "u+": return numeric(a);
+      }
+      const b = read(n.b);
+      if (op === "==" || op === "!=") {
+        if (typeof a !== typeof b) fail("cannot compare " + typeof a + " and " + typeof b);
+        return op === "==" ? a === b : a !== b;
+      }
+      if (op === "+" && (typeof a === "string" || typeof b === "string")) return fmtStr(a) + fmtStr(b);
+      numeric(a); numeric(b);
+      switch (op) {
+        case "<": return a < b;
+        case "<=": return a <= b;
+        case ">": return a > b;
+        case ">=": return a >= b;
+        case "+": return numeric(a + b);
+        case "-": return numeric(a - b);
+        case "*": return numeric(a * b);
+        case "/": return b === 0 ? fail("division by zero") : numeric(a / b);
+        case "%": return b === 0 ? fail("modulo by zero") : numeric(a % b);
+      }
+      fail("invalid operator");
+    }
+    try { return read(compileExpr(expr)); }
+    catch (e) { return error(e.message); }
+  }
+
+  const templates = new Map();
+  function parts(tpl) {
+    if (templates.has(tpl)) return templates.get(tpl);
+    if (typeof tpl !== "string") fail("expected text");
+    const result = tpl.split(/(\{[^{}]*\})/).map((s, i) => {
+      if (i % 2 === 0) {
+        if (/[{}]/.test(s)) fail("unbalanced braces");
+        return s;
+      }
+      const inner = s.slice(1, -1);
+      const fmt = /:([+-]?)\.(\d+)f\s*$/.exec(inner);
+      if (fmt && Number(fmt[2]) > 20) fail("precision must be 0..20");
+      return { expr: fmt ? inner.slice(0, fmt.index) : inner, digits: fmt ? +fmt[2] : null, plus: fmt?.[1] === "+" };
+    });
+    templates.set(tpl, result);
+    return result;
+  }
+  const cleanNum = v => !finite(v) ? String(v) : Math.abs(v) === 0 ? "0" : String(Number(v.toPrecision(12)));
+  const fmtStr = v => typeof v === "number" ? cleanNum(v) : String(v);
+  function fixed(v, digits, plus = false) {
+    const s = v.toFixed(digits);
+    return Number(s) === 0 ? s.replace(/^-/, "") : (plus && v > 0 ? "+" : "") + s;
+  }
+
+  const tones = new Set("long short warn flat buy trim wait hold exit tp pos neg gain loss accent muted mark0 bull bear cash".split(" "));
+  const topKeys = new Set("name title badge cadence venue thesis l1Title l1Meta levers assumptions controls computed outcome verdicts gates kpis checks book flows steps chart presets defaultPreset".split(" "));
+  const safeColor = /^(?:#(?:[\da-fA-F]{3}|[\da-fA-F]{4}|[\da-fA-F]{6}|[\da-fA-F]{8})|var\(--(?:gain|loss|warn|accent|outline|line|bd-line|fg|fg-muted|fg-sub|c-(?:[1-6]|mark[01]|gain|loss|danger|warn|accent|muted|ink|outline|line))\))$/;
+  const record = v => v !== null && typeof v === "object" && !Array.isArray(v);
+  const validId = id => typeof id === "string" && /^[A-Za-z_]\w*$/.test(id) && !["true","false","__proto__","constructor","prototype"].includes(id);
+  const options = c => c.type === "toggle" ? [{ label: c.offLabel ?? "Off", value: 0 }, { label: c.onLabel ?? "On", value: 1 }] : c.options;
+  const pair = item => Array.isArray(item) ? item : [item.id, item.expr];
+  const defaults = spec => Object.fromEntries(spec.controls.map(c => [c.id, c.default]));
+  const bareWeight = s => /^[+\-−]\s*(?:\d+(?:\.\d*)?|\.\d+)\s*%$/.test(s.trim());
+  function curveAxis(ch, known) {
+    return ch?.xVar ?? (ch?.sweepControl && known.has("x") ? ch.sweepControl : "x");
+  }
+  function validateSpec(spec) {
+    const errors = [], known = new Set(), controls = new Map(), presetIds = new Set();
+    const bad = (path, msg) => errors.push(path + ": " + msg);
+    if (!record(spec)) return ["Expected a JSON object."];
+    for (const k of Object.keys(spec)) if (!topKeys.has(k)) bad(k, "unknown spec field");
+    function list(v, path, required = false) {
+      if (v === undefined && !required) return [];
+      if (!Array.isArray(v) || (required && !v.length)) {
+        bad(path, required ? "expected a non-empty array" : "expected an array");
+        return [];
+      }
+      return v;
+    }
+    function rows(v, path, each, required) {
+      list(v, path, required).forEach((row, i) => {
+        const p = path + "[" + i + "]";
+        if (record(row)) each(row, p);
+        else bad(p, "expected an object");
+      });
+    }
+    function expr(v, path, extra = []) {
+      try {
+        for (const id of compileExpr(v).ids) {
+          if (!known.has(id) && !extra.includes(id)) bad(path, "unknown identifier " + id);
+        }
+      } catch (e) { bad(path, e.message); }
+    }
+    function template(v, path, extra) {
+      try { for (const part of parts(v)) if (part.expr !== undefined) expr(part.expr, path, extra); }
+      catch (e) { bad(path, e.message); }
+    }
+    // Text fields may contain templates. Only explicitly designated fields are formulas.
+    function fields(o, path, text, formulas = "", required = "", extra = []) {
+      for (const k of required.split(" ").filter(Boolean)) {
+        if (o[k] === undefined || (typeof o[k] === "string" && !o[k].trim())) bad(path + k, "required");
+      }
+      for (const k of text.split(" ")) if (k && o[k] !== undefined) template(o[k], path + k, extra);
+      for (const k of formulas.split(" ")) {
+        if (!k || o[k] === undefined) continue;
+        if (/Tone$|toneExpr/.test(k) && tones.has(o[k])) continue;
+        expr(o[k], path + k, extra);
+      }
+      if (o.color !== undefined && (typeof o.color !== "string" || !safeColor.test(o.color))) bad(path + "color", "use a Circuit token or hex color");
+      if (o.dashed !== undefined && typeof o.dashed !== "boolean") bad(path + "dashed", "expected boolean");
+      if (o.width !== undefined && !(finite(o.width) && o.width > 0 && o.width <= 12)) bad(path + "width", "expected 0 < width ≤ 12");
+    }
+    function value(c, v, path) {
+      if (!finite(v)) return bad(path, "expected a finite number");
+      if (c.type === "select" || c.type === "toggle") {
+        const opts = options(c);
+        if (!Array.isArray(opts) || !opts.some(o => o?.value === v)) bad(path, "invalid option");
+      } else if (finite(c.min) && finite(c.max) && finite(c.step ?? 1)) {
+        const ticks = (v - c.min) / (c.step ?? 1);
+        if (v < c.min || v > c.max) bad(path, "outside min..max");
+        else if (!finite(ticks) || Math.abs(ticks - Math.round(ticks)) > 1e-7) bad(path, "off step");
+      }
+    }
+    rows(spec.controls, "controls", (c, p) => {
+      if (!validId(c.id) || known.has(c.id)) bad(p + ".id", "invalid or duplicate control ID");
+      else { known.add(c.id); controls.set(c.id, c); }
+      if (c.group !== undefined && !["start","market"].includes(c.group)) bad(p + ".group","expected start or market");
+      if (c.options !== undefined && c.type !== "select") bad(p + ".options","only select controls have options");
+      if (c.type === "select") {
+        const seen = new Set();
+        rows(c.options, p + ".options", (o, q) => {
+          if (!finite(o.value) || seen.has(o.value)) bad(q + ".value", "expected unique finite option");
+          seen.add(o.value);
+        }, true);
+        if (seen.size < 2) bad(p + ".options", "need at least two options");
+      } else if (c.type === "slider" || c.type === undefined) {
+        if (!finite(c.min) || !finite(c.max) || c.min >= c.max || !finite(c.max - c.min)) bad(p, "expected finite min < max");
+        if (!finite(c.step ?? 1) || (c.step ?? 1) <= 0 || c.step === null) bad(p + ".step", "expected a positive number");
+      } else if (c.type !== "toggle") bad(p + ".type", "expected slider, select or toggle");
+      value(c, c.default, p + ".default");
+    }, true);
+    list(spec.computed, "computed").forEach((item, i) => {
+      const p = "computed[" + i + "]";
+      if (!(Array.isArray(item) && item.length === 2) && !record(item)) return bad(p, "expected [name, expression]");
+      const [id, formula] = pair(item);
+      expr(formula, p);
+      if (!validId(id) || known.has(id)) bad(p, "invalid or duplicate variable name");
+      else known.add(id);
+    });
+    fields(spec, "", "name title badge cadence venue thesis l1Title l1Meta", "", "thesis");
+    if (![spec.name,spec.title].some(v => typeof v === "string" && v.trim())) bad("name", "required");
+    rows(spec.controls, "controls", (c,p) => {
+      fields(c, p + ".", "label onLabel offLabel", "", "label");
+      if (c.fmt !== undefined) template(c.fmt, p + ".fmt", ["v"]);
+      if (c.type === "select") rows(c.options, p + ".options", (o,q) => fields(o,q + ".","label","","label"));
+    });
+    rows(spec.presets, "presets", (p,q) => {
+      if (typeof p.id !== "string" || !p.id.trim() || presetIds.has(p.id)) bad(q + ".id","invalid or duplicate preset");
+      presetIds.add(p.id);
+      fields(p,q + ".","tab","","tab");
+      if (!record(p.vals)) return bad(q + ".vals","expected control values");
+      for (const [k,v] of Object.entries(p.vals)) {
+        const c = controls.get(k);
+        if (!c) bad(q + ".vals." + k, "unknown control");
+        else value(c, v, q + ".vals." + k);
+      }
+    });
+    if (spec.defaultPreset !== undefined && !presetIds.has(spec.defaultPreset)) bad("defaultPreset","unknown preset");
+    rows(spec.levers,"levers",(o,p) => fields(o,p+".","gate rule","","gate rule"));
+    list(spec.assumptions,"assumptions").forEach((s,i) => template(s,"assumptions["+i+"]"));
+    function outcome(o,path) {
+      if (o === undefined) return;
+      if (!record(o)) return bad(path,"expected an object");
+      fields(o,path+".","before action after","","before action after");
+    }
+    outcome(spec.outcome,"outcome");
+    rows(spec.verdicts,"verdicts",(o,p) => {
+      fields(o,p+".","pill text headline","when","when pill text");
+      outcome(o.outcome,p+".outcome");
+      if (o.tone !== undefined && !["bull","bear","warn","cash"].includes(o.tone)) bad(p+".tone","invalid verdict tone");
+    },true);
+    rows(spec.gates,"gates",(o,p) => fields(o,p+".","label reading limit passText warnText failText naText","when pass warn","label pass"));
+    rows(spec.kpis,"kpis",(o,p) => fields(o,p+".","label value","toneExpr","label value"));
+    rows(spec.checks,"checks",(o,p) => {
+      fields(o,p+".","label note","when expr","label expr");
+      if (o.severity !== undefined && !["error","warn"].includes(o.severity)) bad(p+".severity","invalid check severity");
+    });
+    rows(spec.flows,"flows",(o,p) => {
+      fields(o,p+".","label unit horizonNote","expr","label expr");
+      if (o.group !== undefined && !["recurring","one_time","net"].includes(o.group)) bad(p+".group","invalid flow group");
+    });
+    rows(spec.steps,"steps",(o,p) => fields(o,p+".","label action note","when statusExpr toneExpr costExpr","label"));
+    if (spec.book !== undefined) {
+      const b = spec.book;
+      if (!record(b)) bad("book","expected an object");
+      else {
+        fields(b,"book.","title meta note hdrAsset hdrBar hdrAct","scaleMax");
+        rows(b.rows,"book.rows",(o,p) => {
+          fields(o,p+".","name sub curLabel tgtLabel act actSub deltaLabel","when curPct tgtPct curTone tgtTone actTone","name curPct tgtPct");
+          for (const k of ["curLabel","tgtLabel"]) {
+            if (typeof o[k] === "string" && bareWeight(o[k])) bad(p+"."+k,"prefix "+o[k]+" with a direction or role");
+          }
+          if (o.role !== undefined && !["asset","cash","liability","notional","equity"].includes(o.role)) bad(p+".role","invalid accounting role");
+        },true);
+      }
+    }
+    const ch = spec.chart;
+    if (ch !== undefined && !record(ch)) bad("chart","expected an object");
+    if (record(ch)) {
+      const type = ch.type === undefined ? "curve" : ch.type;
+      if (!["curve","price","bars"].includes(type)) bad("chart.type","unknown chart type");
+      const axis = curveAxis(ch,known);
+      if (!validId(axis) || ch.xVar === null || (type === "curve" && known.has(axis) && !controls.has(axis))) bad("chart.xVar","invalid axis or shadows computed variable");
+      if (ch.sweepControl !== undefined && (!controls.has(ch.sweepControl) || type !== "curve")) bad("chart.sweepControl","expected a control ID for a curve");
+      if (ch.sweepControl && controls.has(axis) && axis !== ch.sweepControl) bad("chart.xVar","conflicting sweep controls");
+      const sweepCtrl = controls.get(ch.sweepControl ?? axis);
+      if (type === "curve" && sweepCtrl && (sweepCtrl.type === "select" || sweepCtrl.type === "toggle")) {
+        bad(ch.sweepControl ? "chart.sweepControl" : "chart.xVar","curve sweeps require a continuous slider");
+      }
+      fields(ch,"chart.","title meta footLeft footRight seriesLabel xLabel yLabel","min max xMin xMax xStep yMin yMax xCurrent startVal endVal dangerAbove dangerBelow safeAbove safeBelow zoneAbove zoneBelow");
+      for (const k of ["xFmt","yFmt","vFmt"]) if (ch[k] !== undefined) template(ch[k],"chart."+k,["v"]);
+      list(ch.xLabels,"chart.xLabels").forEach((s,i) => template(s,"chart.xLabels["+i+"]"));
+      list(ch.points,"chart.points").forEach((s,i) => expr(s,"chart.points["+i+"]"));
+      if (Array.isArray(ch.points) && ch.points.length < 2) bad("chart.points","need at least two points");
+      rows(ch.series,"chart.series",(o,p) => fields(o,p+".","label","expr when","label expr",[axis]),type === "curve");
+      rows(ch.bars,"chart.bars",(o,p) => fields(o,p+".","label","expr curExpr when toneExpr","label expr"),type === "bars");
+      for (const k of ["hLines","vLines"]) rows(ch[k],"chart."+k,(o,p) => fields(o,p+".","label","x y when",k === "hLines" ? "y" : "x"));
+      rows(ch.markers,"chart.markers",(o,p) => {
+        fields(o,p+".","","x when","x");
+        fields(o,p+".","label","y","",type === "curve" ? [axis] : []);
+      });
+    }
+    if (!errors.length) {
+      const evaluateScenario = engine(spec);
+      for (const preset of [{id:"defaults",vals:{}}, ...(spec.presets ?? [])]) {
+        const s = evaluateScenario({...defaults(spec), ...preset.vals});
+        for (const issue of s.structural) bad(preset.id,issue);
+        // Also screen labels on conditional rows that are hidden at this preset.
+        spec.book?.rows.forEach((row,i) => {
+          if (row.when === undefined || s.book.rows.some(r => r.i === i)) return;
+          for (const k of ["curLabel","tgtLabel"]) {
+            const rendered = s.text("book.rows["+i+"]."+k,row[k]);
+            if (bareWeight(rendered)) bad(preset.id,"book.rows["+i+"]."+k+" needs a direction or role before "+rendered);
+          }
+        });
+      }
+    }
+    return errors;
+  }
+
+  // One immutable input snapshot per evaluation. A point evaluates only the
+  // dependencies needed for chart output, never another chart or any DOM.
+  function engine(spec) {
+    const ch = spec.chart;
+    const formulas = (spec.computed ?? []).map(pair);
+    const axis = curveAxis(ch,new Set([...spec.controls.map(c => c.id),...formulas.map(([name]) => name)]));
+    const control = spec.controls.find(c => c.id === (ch?.sweepControl ?? axis));
+    const sweep = control?.id;
+    return function evaluateScenario(values, point, marker) {
+      const env = Object.assign(Object.create(null),values), errors = new Set(), structural = [];
+      if (point !== undefined && sweep) env[sweep] = point;
+      for (const [id, formula] of formulas) {
+        const v = evaluate(formula, env);
+        env[id] = failed(v) ? error("computed." + id + " [" + formula + "] " + v.__err) : v;
+      }
+      if (point !== undefined) env[axis] = point;
+      function run(path, formula, type, scope = env) {
+        let value = evaluate(formula, scope);
+        if (!failed(value) && type && typeof value !== type) value = error("expected " + type);
+        if (failed(value)) errors.add(path + " [" + formula + "] " + value.__err);
+        return value;
+      }
+      function text(path, tpl, scope = env, capture) {
+        return parts(tpl ?? "").map(part => {
+          if (typeof part === "string") return part;
+          const v = run(path, part.expr, part.digits === null ? null : "number", scope);
+          if (failed(v)) return "ERR";
+          if (capture) capture.push(v);
+          return part.digits === null ? fmtStr(v) : fixed(v, part.digits, part.plus);
+        }).join("");
+      }
+      function field(obj, path) {
+        const key = k => path ? path + "." + k : k;
+        return {
+          str: (k, fallback = "") => text(key(k), obj[k] ?? fallback),
+          num: (k, fallback) => obj[k] === undefined ? fallback : run(key(k), obj[k], "number"),
+          bool: (k, fallback = true) => obj[k] === undefined ? fallback : run(key(k), obj[k], "boolean"),
+          tone: (k, fallback = "") => {
+            if (obj[k] === undefined) return fallback;
+            const t = tones.has(obj[k]) ? obj[k] : run(key(k), obj[k], "string");
+            return tones.has(t) ? t : fallback;
+          },
+          label: () => ({ label: text(key("label"),obj.label) })
+        };
+      }
+      const map = (rows, path, fn) => (rows ?? []).map((o,i) => {
+        const p = path + "[" + i + "]";
+        return fn(field(o,p), o, i, p);
+      }).filter(Boolean);
+      const fmt = (k, v, fallback) => failed(v) ? "ERR" : text("chart."+k,ch[k] ?? fallback,{...env,v});
+      if (marker) {
+        const f = field(marker.o,marker.path);
+        return { y:f.num("y"), label:f.str("label"), errors };
+      }
+      if (point !== undefined) {
+        const series = map(ch.series, "chart.series", (f,o,i) => {
+          if (f.bool("when") !== true) return;
+          const y = f.num("expr");
+          return { i, label:f.str("label"), y, reading:fmt("yFmt", y, "{v:.1f}"), color:o.color ?? "var(--c-" + (1 + i % 6) + ")", width:o.width ?? 2.3, dashed:o.dashed };
+        });
+        return { x:point, reading:fmt("xFmt",point,"{v:.1f}"), series, errors };
+      }
+      const header = field(spec,"");
+      const result = {
+        env, errors, structural, text, name:header.str("name") || header.str("title"),
+        badge:header.str("badge"), thesis:header.str("thesis"), cadence:header.str("cadence"), venue:header.str("venue"),
+        title:header.str("l1Title"), meta:header.str("l1Meta"),
+        levers:map(spec.levers,"levers", f => ({ gate:f.str("gate"), rule:f.str("rule") })),
+        assumptions:(spec.assumptions ?? []).map((s,i) => text("assumptions["+i+"]",s)),
+        controls:map(spec.controls,"controls",(f,c,i,p) => ({
+          ...f.label(), id:c.id, value:env[c.id], display:text(p+".fmt",c.fmt ?? "{v}",{ ...env,v:env[c.id] }),
+          options:map(options(c),p+".options",(t,o) => ({ label:t.str("label"), value:o.value }))
+        })),
+        tabs:map(spec.presets,"presets",(f,p) => ({id:p.id, tab:f.str("tab")}))
+      };
+      result.checks = map(spec.checks,"checks",(f,c) => {
+        const active = f.bool("when");
+        if (active === false) return;
+        return { label:f.str("label"), expr:c.expr, severity:c.severity ?? "error", ok:failed(active) ? false : f.bool("expr") === true, note:f.str("note") };
+      });
+      result.verdict = { pill:"UNMATCHED", tone:"warn", text:"No rule matched this scenario. Review the verdict conditions." };
+      for (const [i,v] of spec.verdicts.entries()) {
+        const f = field(v,"verdicts["+i+"]"), match = f.bool("when");
+        if (failed(match)) {
+          result.verdict = { pill:"BLOCKED", tone:"bear", text:"A decision condition could not be evaluated." };
+          break;
+        }
+        if (match) {
+          result.verdict = { pill:f.str("pill"), text:f.str("text"), headline:f.str("headline"), tone:v.tone };
+          const flow = v.outcome ?? spec.outcome;
+          if (flow) {
+            const t = field(flow,v.outcome ? "verdicts["+i+"].outcome" : "outcome");
+            result.outcome = { before:t.str("before"), action:t.str("action"), after:t.str("after") };
+          }
+          break;
+        }
+      }
+      result.gates = map(spec.gates,"gates",(f,g) => {
+        const label = f.label(), active = f.bool("when");
+        if (active === false) return { ...label, status:"N/A", tone:"hold", reading:f.str("naText","Not needed here") };
+        const pass = failed(active) ? active : f.bool("pass");
+        const warn = pass === false && f.bool("warn",false);
+        if (failed(pass) || failed(warn)) return { ...label, status:"BLOCK", tone:"exit", reading:"ERR" };
+        const limit = f.str("limit");
+        return { ...label, status:pass ? f.str("passText","PASS") : warn ? f.str("warnText","WARN") : f.str("failText","BLOCK"),
+          tone:pass ? "buy" : warn ? "trim" : "exit", reading:f.str("reading") + (limit ? " ("+limit+")" : "") };
+      });
+      result.kpis = map(spec.kpis,"kpis",(f,k,i,p) => {
+        const raw = [], value = text(p+".value",k.value,env,raw);
+        return { ...f.label(), value, raw:raw.length === 1 ? raw[0] : null, tone:f.tone("toneExpr",tones.has(k.tone) ? k.tone : "") };
+      });
+      if (spec.book) {
+        const b = field(spec.book,"book"), max = b.num("scaleMax",100);
+        if (!failed(max) && max <= 0) structural.push("book.scaleMax must be positive");
+        result.book = {
+          title:b.str("title"), meta:b.str("meta"), note:b.str("note"),
+          headers:[b.str("hdrAsset","Position"), b.str("hdrBar","Before → After"), b.str("hdrAct","Action & reason")], max,
+          rows:map(spec.book.rows,"book.rows",(f,r,i,p) => {
+            if (f.bool("when") !== true) return;
+            const cur = f.num("curPct"), tgt = f.num("tgtPct");
+            const label = (k,v) => {
+              const rendered = f.str(k, (r.role ?? "Weight").toUpperCase() + " " + (finite(v) ? fixed(v,1)+"%" : "ERR"));
+              if (bareWeight(rendered)) structural.push(p+"."+k+" needs a direction or role before "+rendered);
+              return failed(v) ? "ERR" : rendered;
+            };
+            const delta = finite(cur) && finite(tgt) ? tgt - cur : null;
+            const changed = finite(delta) && Math.abs(delta) > 1e-6;
+            const deltaLabel = changed ? f.str("deltaLabel",(delta > 0 ? "+" : "")+Number(delta.toFixed(6))+" pp") : "";
+            return { i, name:f.str("name"), sub:f.str("sub"), role:r.role, cur, tgt, changed, deltaLabel,
+              curLabel:label("curLabel",cur), tgtLabel:label("tgtLabel",tgt),
+              curTone:f.tone("curTone","flat"), tgtTone:f.tone("tgtTone",r.role === "cash" ? "flat" : finite(tgt) && tgt > 0 ? "long" : "flat"),
+              act:f.str("act"), actTone:f.tone("actTone","hold"), actSub:f.str("actSub") };
+          })
+        };
+      }
+      result.flows = map(spec.flows,"flows",(f,o) => ({ ...f.label(), value:f.num("expr"), unit:f.str("unit"), group:o.group, note:f.str("horizonNote") }));
+      result.steps = map(spec.steps,"steps",(f,o,i,p) => {
+        if (f.bool("when") !== true) return;
+        const status = o.statusExpr === undefined ? "" : run(p+".statusExpr",o.statusExpr);
+        return { label:f.str("label"), action:f.str("action"), status:failed(status) ? "ERR" : String(status),
+          tone:f.tone("toneExpr"), cost:f.num("costExpr"), note:f.str("note") };
+      });
+      if (errors.size) {
+        result.verdict = { pill:"BLOCKED", tone:"bear", text:"A calculation error occurred in this scenario. Review the diagnostic banner above." };
+        delete result.outcome;
+      }
+      if (ch) {
+        const f = field(ch,"chart"), type = ch.type ?? "curve";
+        const chart = result.chart = { type, title:f.str("title"), meta:f.str("meta"), left:f.str("footLeft"), right:f.str("footRight"),
+          xLabel:f.str("xLabel"), yLabel:f.str("yLabel"), fmt,
+          lines:["hLines","vLines","markers"].flatMap(k => map(ch[k],"chart."+k,(t,o,i,path) => {
+            if (t.bool("when") !== true) return;
+            const x = t.num("x");
+            if (failed(x)) return;
+            const data = type === "curve" && k === "markers"
+              ? evaluateScenario(values,x,{o,path}) : { label:t.str("label"), y:t.num("y") };
+            if (data.errors) for (const msg of data.errors) errors.add(msg);
+            return { kind:k, label:data.label, x, y:data.y, color:o.color ?? "var(--warn)", dashed:o.dashed !== false };
+          })),
+          zones:["zoneAbove","zoneBelow","safeAbove","safeBelow","dangerAbove","dangerBelow"].filter(k => ch[k] !== undefined)
+            .map(k => ({ above:k.endsWith("Above"), gain:k.startsWith("safe") || k === "zoneAbove", y:f.num(k) }))
+        };
+        const domain = (lo, hi, label) => {
+          if (failed(lo) || failed(hi)) {
+            chart.invalid = true;
+            structural.push("chart."+label+" invalid · "+(failed(lo) ? lo.__err : hi.__err));
+          }
+          else if (!finite(lo) || !finite(hi) || lo >= hi || !finite(hi-lo)) structural.push("chart."+label+" must be finite and increasing");
+        };
+        if (type === "bars") {
+          chart.xMin = f.num("min",0); chart.xMax = f.num("max",100);
+          domain(chart.xMin,chart.xMax,"min < max");
+          chart.bars = map(ch.bars,"chart.bars",(t,o) => {
+            if (t.bool("when") !== true) return;
+            const v = t.num("expr"), cur = t.num("curExpr");
+            return { label:t.str("label"), value:v, cur, before:cur === undefined ? "" : fmt("vFmt",cur,"{v:.1f}%"), reading:fmt("vFmt",v,"{v:.1f}%"), tone:t.tone("toneExpr",finite(v) && v < 0 ? "neg" : "mark0"), color:o.color };
+          });
+        } else if (type === "price") {
+          const pts = (ch.points ?? []).map((v,i) => run("chart.points["+i+"]",v,"number"));
+          const end = f.num("endVal",pts.at(-1) ?? 100), start = f.num("startVal",pts[0] ?? end);
+          chart.points = pts.length ? pts : [start,end];
+          chart.points[0] = start;
+          chart.points[chart.points.length-1] = end;
+          chart.xMin = 0; chart.xMax = chart.points.length-1;
+          chart.xLabels = (ch.xLabels ?? ["Start","","Mid","","Now"]).map((s,i) => text("chart.xLabels["+i+"]",s));
+          chart.label = f.str("seriesLabel","Illustrative price");
+          const numbers = chart.points.filter(finite);
+          if (!numbers.length) chart.invalid = true;
+          const lo = numbers.reduce((a,b) => Math.min(a,b),Infinity), hi = numbers.reduce((a,b) => Math.max(a,b),-Infinity);
+          const pad = hi > lo ? (hi-lo)*0.1 : Math.max(1,Math.abs(lo)*0.04);
+          chart.yMin = f.num("yMin",lo-pad); chart.yMax = f.num("yMax",hi+pad);
+        } else {
+          const opts = control && options(control)?.map(o => o.value);
+          chart.xMin = f.num("xMin",control?.min ?? (opts ? Math.min(...opts) : 0));
+          chart.xMax = f.num("xMax",control?.max ?? (opts ? Math.max(...opts) : 100));
+          chart.yMin = f.num("yMin",0); chart.yMax = f.num("yMax",100);
+          chart.step = f.num("xStep");
+          if (failed(chart.step)) structural.push("chart.xStep · "+chart.step.__err);
+          else if (chart.step !== undefined && chart.step <= 0) structural.push("chart.xStep must be positive");
+          chart.current = f.num("xCurrent",sweep ? env[sweep] : chart.xMin);
+          if (control && control.type !== "select" && control.type !== "toggle") {
+            chart.snapMin = control.min;
+            chart.snapStep = control.step ?? 1;
+          }
+          domain(chart.xMin,chart.xMax,"xMin < xMax");
+          chart.at = x => evaluateScenario(values,x);
+        }
+        if (type !== "bars" && (!chart.invalid || type === "curve")) domain(chart.yMin,chart.yMax,"yMin < yMax");
+      }
+      return result;
+    };
+  }
+
+  // DOM rendering
+  function add(parent, tag, cls = "", text) {
+    const el = document.createElement(tag);
+    if (cls) el.className = cls;
+    if (text !== undefined) el.textContent = text;
+    return parent.appendChild(el);
+  }
+  const show = (el, visible) => el.classList.toggle("hidden", !visible);
+  const pressed = (el, on) => el.setAttribute("aria-pressed", String(on));
+  const button = (parent, text, click, cls = "btn") => {
+    const b = add(parent,"button",cls,text);
+    b.type = "button"; b.onclick = click;
+    return b;
+  };
+  function alertBox(el, title, issues) {
+    el.replaceChildren();
+    show(el, issues.length);
+    if (!issues.length) return;
+    add(el,"div","err-title",title);
+    const list = add(el,"ul");
+    issues.forEach(msg => add(list,"li","",msg));
+  }
+  const pillClass = t => t === "bull" ? "p-bull" : t === "bear" ? "p-bear" : t === "warn" ? "p-warn" : "p-cash";
+  const numClass = t => ["pos","long","gain","buy","bull"].includes(t) ? "pos-num" :
+    ["neg","short","loss","exit","bear"].includes(t) ? "neg-num" : t === "warn" ? "wt-warn" : "";
+  const colorFor = t => {
+    const cls = numClass(t);
+    return cls === "pos-num" ? "var(--gain)" : cls === "neg-num" ? "var(--loss)" :
+      cls === "wt-warn" ? "var(--warn)" : t === "mark0" ? "var(--c-mark0)" : t === "accent" ? "var(--accent)" : "var(--fg-muted)";
+  };
+  function renderBook(b) {
+    $("bookTitle").textContent = b.title || "3. Portfolio change (before → after)";
+    $("bookMeta").textContent = b.meta;
+    $("bookNote").textContent = b.note;
+    show($("bookNote"),b.note);
+    b.headers.forEach((s,i) => $("bookHdr").children[i].textContent = s);
+    const mount = $("bookRows");
+    mount.replaceChildren();
+    const signed = b.rows.some(r => [r.cur,r.tgt].some(v => finite(v) && v < 0));
+    for (const r of b.rows) {
+      const invalid = !finite(r.cur) || !finite(r.tgt);
+      const risk = invalid || (r.role === "equity" && r.tgt < 0) || ["exit","short","warn","trim","buy","tp"].includes(r.actTone);
+      const quiet = !r.changed && !risk;
+      const row = add(mount,"div","alloc-row "+(quiet ? "unchanged" : "changed")), asset = add(row,"div");
+      const tone = invalid || r.tgt < 0 ? "neg" : ["trim","warn"].includes(r.actTone) ? "warn"
+        : ["exit","short"].includes(r.actTone) ? "neg" : r.actTone === "buy" || r.tgt > r.cur ? "pos" : "neg";
+      row.style.setProperty("--change",colorFor(tone));
+      add(asset,"span","asset-name",r.name);
+      if (r.role) add(asset,"span","role role-"+r.role,r.role);
+      if (r.sub) add(asset,"span","asset-sub",r.sub);
+      const mid = add(row,"div"), labels = add(mid,"div","wt-txt"), bars = add(mid,"div","dual-bar");
+      for (const k of ["cur","tgt"]) {
+        if (k === "tgt") add(labels,"span","muted"," → ");
+        const v = r[k], tone = failed(v) || v < 0 || r.role === "liability" ? "short" : r[k+"Tone"];
+        add(labels,"span",numClass(tone) || "muted",r[k+"Label"]);
+        if (!finite(v) || !finite(b.max)) continue;
+        if (Math.abs(v) > b.max) add(labels,"span","clip"," CLIPPED");
+        const track = add(bars,"div","db-track"+(signed ? " signed" : ""));
+        const bar = add(track,"div","db-"+k);
+        const width = Math.min(1,Math.abs(v)/b.max) * (signed ? 50 : 100);
+        bar.style.width = width+"%";
+        bar.style.marginLeft = (signed ? 50 - (v < 0 ? width : 0) : 0)+"%";
+        bar.style.background = colorFor(tone);
+      }
+      const action = add(row,"div","act-cell");
+      const trade = add(action,"div","trade");
+      if (quiet) add(trade,"span","act-pill act-hold","Unchanged");
+      else {
+        if (r.act) add(trade,"span","act-pill act-"+r.actTone,r.act);
+        if (r.changed) add(trade,"span","delta",r.deltaLabel);
+      }
+      if (quiet && r.act && r.actTone === "wait") add(action,"span","act-sub",r.act);
+      if (r.actSub) add(action,"span","act-sub",r.actSub);
+    }
+  }
+  function renderExtras(s) {
+    const decision = $("decision");
+    if (s.checks.length) {
+      const failedErrors = s.checks.filter(c => !c.ok && c.severity !== "warn");
+      const failedWarns = s.checks.filter(c => !c.ok && c.severity === "warn");
+      const line = c => [c.label,c.note,String(c.expr)].filter(Boolean).join(" · ");
+      if (failedErrors.length) {
+        const strip = document.createElement("div");
+        strip.id = "invariants";
+        strip.className = "err-box";
+        strip.setAttribute("role","alert");
+        alertBox(strip,"Invariant failed",failedErrors.map(line));
+        $("hero").before(strip);
+      }
+      if (failedWarns.length) {
+        const warnStrip = document.createElement("div");
+        warnStrip.id = "warnings";
+        warnStrip.className = "warn-box";
+        warnStrip.setAttribute("role","alert");
+        alertBox(warnStrip,"Strategy warning",failedWarns.map(line));
+        $("hero").before(warnStrip);
+      }
+      if (!failedErrors.length && !failedWarns.length && !s.errors.size) {
+        const strip = document.createElement("div");
+        strip.id = "invariants";
+        strip.className = "ok";
+        strip.textContent = "✓ Checks OK";
+        strip.title = s.checks.map(c => c.label+" · "+c.expr).join("\n");
+        decision.querySelector(".sec-hdr").append(strip);
+      } else if (!failedErrors.length && failedWarns.length) {
+        const badge = document.createElement("div");
+        badge.id = "warnBadge";
+        badge.className = "warn-ok";
+        badge.textContent = "⚠ "+failedWarns.length+" "+(failedWarns.length === 1 ? "warning" : "warnings");
+        badge.title = failedWarns.map(c => c.label+" · "+c.expr).join("\n");
+        decision.querySelector(".sec-hdr").append(badge);
+      }
+    }
+    if (!s.flows.length && !s.steps.length) return;
+    const card = document.createElement("section");
+    card.id = "detailsCard"; card.className = "compact subhead";
+    $("bookCard").append(card);
+    if (s.flows.length) {
+      add(card,"div","sec-title","Cash flows & costs");
+      const table = add(card,"table"), hdr = add(add(table,"thead"),"tr");
+      for (const name of ["Source","Timing","Amount"]) add(hdr,"th","",name);
+      const body = add(table,"tbody");
+      for (const flow of s.flows) {
+        const row = add(body,"tr"), v = flow.value;
+        add(row,"td","",flow.label);
+        add(row,"td","muted",[flow.group?.replace("_"," "),flow.note].filter(Boolean).join(" · "));
+        add(row,"td","mono "+(failed(v) || v < 0 ? "neg-num" : v > 0 ? "pos-num" : ""),
+          finite(v) ? fixed(v,2,true)+" "+flow.unit : "ERR");
+      }
+    }
+    if (s.steps.length) {
+      const title = add(card,"div","sec-title","Execution steps");
+      if (s.flows.length) title.style.marginTop = "10px";
+      const list = add(card,"ol");
+      for (const step of s.steps) {
+        const line = add(add(list,"li"),"div","trace"), main = add(line,"div");
+        add(main,"span","",[step.label,step.action].filter(Boolean).join(" · "));
+        if (step.note) add(main,"div","muted",step.note);
+        if (step.status) add(line,"span","mono "+numClass(step.tone),step.status);
+        if (step.cost !== undefined) add(line,"span","mono",finite(step.cost) ? "$"+fixed(step.cost,2) : "ERR");
+      }
+    }
+  }
+
+  function compare(base, current, clear) {
+    if (!base) return;
+    const strip = document.createElement("section");
+    strip.id = "compare"; strip.className = "compact compare";
+    $("decision").append(strip);
+    const hdr = add(strip,"div","sec-hdr");
+    add(hdr,"span","sec-title","Pinned vs current · Δ current minus pinned");
+    button(hdr,"Clear",clear);
+    const diff = add(strip,"div","diff");
+    const verdict = add(diff,"div");
+    add(verdict,"span","v-pill "+pillClass(base.verdict.tone),base.verdict.pill);
+    add(verdict,"span","muted"," → ");
+    add(verdict,"span","v-pill "+pillClass(current.verdict.tone),current.verdict.pill);
+    function item(name, before, after, delta) {
+      const cell = add(diff,"div");
+      add(cell,"span","muted",name);
+      add(cell,"span","mono",before+" → "+after+(delta ? " ("+delta+")" : ""));
+    }
+    current.kpis.forEach((k,i) => {
+      const prev = base.kpis[i];
+      if (prev.value === k.value) return;
+      let delta = "";
+      if (finite(prev.raw) && finite(k.raw) && finite(k.raw-prev.raw)) {
+        delta = fixed(k.raw-prev.raw,2,true)+(k.value.endsWith("%") ? " pp" : "");
+      }
+      item(k.label,prev.value,k.value,delta);
+    });
+    const errs = s => s.checks.filter(c => !c.ok && c.severity !== "warn").length;
+    const warns = s => s.checks.filter(c => !c.ok && c.severity === "warn").length;
+    const activeTxt = n => n === 0 ? "None" : n + " active";
+    if (errs(base) !== errs(current)) item("Invariant failures",activeTxt(errs(base)),activeTxt(errs(current)),"");
+    if (warns(base) !== warns(current)) item("Strategy warnings",activeTxt(warns(base)),activeTxt(warns(current)),"");
+    const byId = s => new Map(s.book?.rows.map(r => [r.i,r]));
+    const a = byId(base), b = byId(current);
+    for (const i of new Set([...a.keys(),...b.keys()])) {
+      const prev = a.get(i), next = b.get(i);
+      if (prev?.tgtLabel === next?.tgtLabel && prev?.tgt === next?.tgt && prev?.name === next?.name) continue;
+      const same = !prev || !next || prev.name === next.name;
+      const delta = same && finite(prev?.tgt) && finite(next?.tgt) ? next.tgt-prev.tgt : null;
+      const title = prev && next && !same ? prev.name+" → "+next.name : (next ?? prev).name+" · target";
+      item(title,prev?.tgtLabel ?? "—",next?.tgtLabel ?? "—",finite(delta) ? fixed(delta,2,true)+" pp" : "");
+    }
+  }
+
+  const interpolate = (a,b,t) => t === 0 ? a : t === 1 ? b : a + (b-a)*t;
+  function sampleCurve(chart) {
+    const {xMin,xMax,step} = chart;
+    const count = step === undefined ? 121 : clamp(Math.ceil((xMax-xMin)/step)+1,16,240);
+    return Array.from({length:count},(_,i) => chart.at(interpolate(xMin,xMax,i/(count-1))));
+  }
+  function drawChart(chart, diagnostics, section) {
+    const svg = $("chartSvg"), legend = $("chartLegend"), frame = $("chartFrame");
+    svg.replaceChildren(); legend.replaceChildren();
+    frame.onpointermove = frame.onpointerleave = frame.onkeydown = frame.onblur = null;
+    frame.removeAttribute("tabindex");
+    $("chartTitle").textContent = chart.title || section+". Sensitivity & tipping points";
+    $("chartMeta").textContent = chart.meta;
+    $("footLeft").textContent = chart.left;
+    $("footRight").textContent = chart.right;
+    svg.setAttribute("aria-label",[$("chartTitle").textContent,chart.xLabel,chart.yLabel].filter(Boolean).join(" · "));
+    show(frame,!chart.invalid); show(legend,false);
+    if (chart.invalid) { $("chartMeta").textContent = "ERR · Chart unavailable"; return; }
+    const {type,xMin,xMax,yMin,yMax,fmt} = chart;
+    const bars = type === "bars", curve = type === "curve";
+    const width = clamp(svg.clientWidth || 680,340,680);
+    const narrow = width < 500;
+    const X0 = bars ? 14 : (narrow ? 66 : 78);
+    const X1 = width - (bars ? 14 : narrow ? 84 : 98);
+    const Y0 = 22, Y1 = bars ? Y0+Math.max(1,chart.bars.length)*42 : 146;
+    const height = Y1 + 25;
+    svg.setAttribute("viewBox","0 0 "+width+" "+height);
+    const x = v => X0+(clamp(v,xMin,xMax)-xMin)/(xMax-xMin)*(X1-X0);
+    const y = v => Y1-(clamp(v,yMin,yMax)-yMin)/(yMax-yMin)*(Y1-Y0);
+    const outside = v => v < yMin || v > yMax;
+    function shape(tag, attrs, parent = svg) {
+      const el = document.createElementNS("http://www.w3.org/2000/svg",tag);
+      for (const [k,v] of Object.entries(attrs)) el.setAttribute(k,String(v));
+      return parent.appendChild(el);
+    }
+    function txt(px,py,s,anchor="start",fill="var(--fg-muted)") {
+      const node = shape("text",{x:px,y:py,"text-anchor":anchor,fill,"font-size":12,"font-family":"var(--font-code)"});
+      node.textContent = s;
+    }
+    function line(x1,y1,x2,y2,stroke,dash="",parent=svg) {
+      shape("line",{x1,y1,x2,y2,stroke,"stroke-dasharray":dash},parent);
+    }
+    function key(label,color,dashed,clipped) {
+      show(legend,true);
+      const item = add(legend,"span","leg-item");
+      const sw = add(item,"span","leg-sw");
+      sw.style.borderTop = "2px "+(dashed ? "dashed " : "solid ")+color;
+      add(item,"span","",label);
+      if (clipped) add(item,"span","clip","CLIPPED");
+    }
+    if (!bars) {
+      for (const zone of chart.zones) {
+        if (!finite(zone.y)) continue;
+        const boundary = y(zone.y);
+        shape("rect",{x:X0,y:zone.above ? Y0 : boundary,width:X1-X0,height:zone.above ? boundary-Y0 : Y1-boundary,
+          fill:zone.gain ? "var(--gain)" : "var(--loss)",opacity:0.12});
+      }
+      for (const t of [0,0.5,1]) {
+        const v = interpolate(yMin,yMax,t);
+        line(X0,y(v),X1,y(v),"var(--line)");
+        txt(X0-6,y(v)+3,fmt("yFmt",v,"{v:.0f}"),"end");
+      }
+    } else {
+      if (chart.bars.some(b => b.cur !== undefined)) key("Before tick → after bar","var(--fg-sub)");
+      chart.bars.forEach((b,i) => {
+        const py = Y0+i*42, v = b.value;
+        const clipped = [b.cur,v].some(n => finite(n) && (n<xMin || n>xMax));
+        const reading = b.before ? b.before+" → "+b.reading : b.reading;
+        txt(X0,py+13,b.label,"start","var(--fg)");
+        txt(X1,py+13,reading,"end",finite(v) && !failed(b.cur) ? "var(--fg)" : "var(--loss)");
+        if (clipped) key(b.label,"var(--warn)",false,true);
+        shape("rect",{x:X0,y:py+20,width:X1-X0,height:12,fill:"var(--bg-panel)"});
+        if (finite(v)) shape("rect",{x:Math.min(x(0),x(v)),y:py+20,width:Math.abs(x(v)-x(0)),height:12,fill:b.color ?? colorFor(b.tone)});
+        if (xMin<=0 && xMax>=0) line(x(0),py+18,x(0),py+34,"var(--outline)");
+      });
+    }
+    const labelRows = [];
+    for (const l of chart.lines) {
+      const dash = l.dashed ? "4 3" : "";
+      if (l.kind === "hLines") {
+        if (bars || !finite(l.y)) continue;
+        if (outside(l.y)) { key(l.label || fmt("yFmt",l.y,"{v:.1f}"),l.color,l.dashed,true); continue; }
+        line(X0,y(l.y),X1,y(l.y),l.color,dash);
+        if (l.label) {
+          let row = y(l.y)+3;
+          const shift = row > (Y0+Y1)/2 ? -12 : 12;
+          while (labelRows.some(other => Math.abs(row-other)<11)) row += shift;
+          labelRows.push(row);
+          txt(X1+6,row,l.label,"start",l.color);
+        }
+      } else if (finite(l.x) && (l.x < xMin || l.x > xMax)) {
+        key(l.label || fmt("xFmt",l.x,"{v:.1f}"),l.color,l.dashed,true);
+      } else if (finite(l.x) && l.x>=xMin && l.x<=xMax) {
+        const px = x(l.x);
+        if (l.kind === "markers" && !bars && finite(l.y)) {
+          shape("circle",{cx:px,cy:y(l.y),r:4,fill:l.color});
+          if (outside(l.y)) key(l.label,l.color,false,true);
+        } else if (bars) {
+          chart.bars.forEach((_,i) => line(px,Y0+i*42+17,px,Y0+i*42+35,l.color,dash));
+        } else line(px,Y0,px,Y1,l.color,dash);
+        txt(px,Y0-7,l.label,px<X0+50 ? "start" : px>X1-50 ? "end" : "middle",l.color);
+      }
+    }
+    const ticks = narrow ? 3 : 5;
+    const values = bars && xMin < 0 && xMax > 0 ? [xMin,0,xMax]
+      : Array.from({length:ticks},(_,i) => interpolate(xMin,xMax,i/(ticks-1)));
+    const labels = chart.xLabels ?? values.map(v => fmt("xFmt",v,bars ? fmt("vFmt",v,"{v:.0f}%") : "{v:.1f}"));
+    labels.forEach((label,i) => {
+      const px = chart.xLabels ? X0+i/Math.max(1,labels.length-1)*(X1-X0) : x(values[i]);
+      txt(px,Y1+17,label,i===0?"start":i===labels.length-1?"end":"middle");
+    });
+    if (bars) {
+      chart.bars.forEach((b,i) => {
+        if (!finite(b.cur)) return;
+        const py = Y0+i*42;
+        shape("rect",{x:x(b.cur)-1.5,y:py+17,width:3,height:18,fill:"var(--fg-sub)",stroke:"var(--bg-chart)"});
+      });
+      return;
+    }
+
+    // A missing sample breaks the stroke. Keep off-scale values off the plot.
+    const clip = shape("clipPath",{id:"plotBounds"});
+    shape("rect",{x:X0-1,y:Y0-1,width:X1-X0+2,height:Y1-Y0+2},clip);
+    function stroke(points,series) {
+      let d = "", connected = false, clipped = false;
+      for (const [vx,vy] of points) {
+        if (!finite(vy)) { connected = false; continue; }
+        clipped ||= outside(vy);
+        const py = Y1-clamp((vy-yMin)/(yMax-yMin),-10000,10000)*(Y1-Y0);
+        d += (connected ? "L" : "M")+x(vx).toFixed(2)+" "+py.toFixed(2);
+        connected = true;
+      }
+      if (d) shape("path",{d,fill:"none",stroke:series.color,"stroke-width":series.width ?? 2.3,
+        "stroke-dasharray":series.dashed ? "5 3" : "","clip-path":"url(#plotBounds)"});
+      key(series.label,series.color,series.dashed,clipped);
+    }
+    if (!curve) {
+      stroke(chart.points.map((v,i) => [i,v]),{label:chart.label,color:"var(--c-mark0)"});
+      if (finite(chart.points.at(-1))) {
+        shape("rect",{x:X1-4,y:y(chart.points.at(-1))-4,width:8,height:8,fill:"var(--accent)",stroke:"#000000"});
+        key("Scenario end","var(--accent)");
+      }
+      return;
+    }
+    const samples = sampleCurve(chart), series = new Map();
+    for (const point of samples) {
+      for (const issue of point.errors) diagnostics.add(issue);
+      for (const item of point.series) if (!series.has(item.i)) series.set(item.i,item);
+    }
+    const current = finite(chart.current) ? chart.at(chart.current) : null;
+    if (current) {
+      for (const issue of current.errors) diagnostics.add(issue);
+      for (const item of current.series) series.set(item.i,item);
+    }
+    for (const item of series.values()) {
+      stroke(samples.map(p => [p.x,p.series.find(s => s.i === item.i)?.y]),item);
+    }
+    const marker = shape("g",{});
+    function mark(point,hover) {
+      marker.replaceChildren();
+      if (!point) return;
+      const px = x(point.x), offAxis = point.x < xMin || point.x > xMax;
+      const readout = [point.reading+(offAxis ? " CLIPPED" : "")];
+      line(px,Y0,px,Y1,"var(--accent)","3 2",marker);
+      for (const s of point.series) {
+        const clipped = finite(s.y) && outside(s.y);
+        readout.push(s.label+" "+s.reading+(clipped ? " CLIPPED" : ""));
+        if (finite(s.y)) shape("circle",{cx:px,cy:y(s.y),r:4,stroke:s.color,"stroke-width":2,fill:"var(--accent)"},marker);
+      }
+      $("chartMeta").textContent = hover || !chart.meta || readout.some(v => v.includes("CLIPPED") || v.includes("ERR")) ? readout.join(" · ") : chart.meta;
+    }
+    const snapX = v => !finite(chart.snapStep) || chart.snapStep <= 0 ? v
+      : clamp((finite(chart.snapMin) ? chart.snapMin : xMin) + Math.round((v - (finite(chart.snapMin) ? chart.snapMin : xMin)) / chart.snapStep) * chart.snapStep, xMin, xMax);
+    let activeIdx = samples.length - 1;
+    if (current) {
+      let best = Infinity;
+      samples.forEach((p,i) => { const d = Math.abs(p.x - current.x); if (d < best) { best = d; activeIdx = i; } });
+    }
+    function previewPoint(p) {
+      mark(p,true);
+      showDiagnostics(new Set([...diagnostics,...p.errors]));
+    }
+    function resetPoint() {
+      $("chartMeta").textContent = chart.meta;
+      mark(current,false);
+      showDiagnostics(diagnostics);
+    }
+    mark(current,false);
+    frame.tabIndex = 0;
+    frame.setAttribute("aria-label",($("chartTitle").textContent || "Sensitivity curve")+" · use Left and Right arrows to inspect points");
+    frame.onpointermove = e => {
+      const r = svg.getBoundingClientRect();
+      if (!r.width) return;
+      const t = clamp(((e.clientX-r.left)/r.width*width-X0)/(X1-X0),0,1);
+      previewPoint(chart.at(snapX(interpolate(xMin,xMax,t))));
+    };
+    frame.onkeydown = e => {
+      if (!samples.length) return;
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown") activeIdx = Math.max(0, activeIdx - 1);
+      else if (e.key === "ArrowRight" || e.key === "ArrowUp") activeIdx = Math.min(samples.length - 1, activeIdx + 1);
+      else if (e.key === "Home") activeIdx = 0;
+      else if (e.key === "End") activeIdx = samples.length - 1;
+      else if (e.key === "Escape") { resetPoint(); return; }
+      else return;
+      e.preventDefault();
+      previewPoint(samples[activeIdx]);
+    };
+    frame.onpointerleave = resetPoint;
+    frame.onblur = resetPoint;
+  }
+
+  const qs = new URLSearchParams(location.search);
+  let light = qs.get("theme") ? qs.get("theme") === "light" : window.matchMedia?.("(prefers-color-scheme: light)").matches;
+  function theme() {
+    document.documentElement.setAttribute("data-theme",light ? "light" : "dark");
+    $("btnTheme").textContent = light ? "Dark mode" : "Light mode";
+  }
+  if (window.self === window.top) {
+    document.documentElement.classList.add("standalone");
+    show($("btnTheme"),true);
+  }
+  if (window.self === window.top || qs.has("theme")) theme();
+  $("btnTheme").onclick = () => { light = !light; theme(); };
+
+  function showDiagnostics(issues) {
+    alertBox($("valErrors"),"Calculation error · review before using this scenario",[...issues]);
+  }
+  function start(spec) {
+    const evaluateScenario = engine(spec);
+    const presets = spec.presets ?? [];
+    const initial = presets.find(p => p.id === spec.defaultPreset) ?? presets[0];
+    let active, values, pinned, drawer = false;
+    show($("btnLevers"),spec.levers?.length || spec.assumptions?.length);
+    show($("chartCard"),spec.chart);
+    show(document.querySelector(".preset-left"),presets.length);
+    $("btnLevers").onclick = () => { drawer = !drawer; render(); };
+    $("btnReset").onclick = () => load(initial);
+    $("btnPin").onclick = () => { pinned = pinned ? null : {...values}; render(); };
+    const tabs = presets.map(p => button($("presetTabs"),p.tab,() => load(p)));
+    function change(id, v) {
+      values = {...values,[id]:v};
+      active = null;
+      render();
+    }
+    // Mount once so keyboard focus and pointer capture survive updates.
+    const mount = $("controlsMount");
+    const groups = new Map();
+    if (spec.controls.some(c => c.group === "start")) {
+      for (const [id,name] of [["start","Starting state"],["market","Inputs & settings"]]) {
+        if (!spec.controls.some(c => (c.group ?? "market") === id)) continue;
+        const panel = add(mount,"div","sliders");
+        add(panel,"div","sec-title",name);
+        groups.set(id,panel);
+      }
+    }
+    const controls = spec.controls.map(c => {
+      const opts = options(c), row = add(groups.get(c.group ?? "market") ?? mount,"div",opts ? "sel-row" : "sl-row");
+      const title = add(row,opts ? "span" : "label",opts ? "sel-lbl" : "sl-lbl");
+      if (opts) {
+        row.setAttribute("role","group");
+        const buttons = opts.map(o => button(row,o.label,() => change(c.id,o.value),"btn sel-opt"));
+        return ctrl => {
+          row.setAttribute("aria-label",title.textContent = ctrl.label);
+          show(title,c.group !== "start" || title.textContent.toLowerCase() !== "starting position");
+          buttons.forEach((b,i) => { b.textContent = ctrl.options[i].label; pressed(b,ctrl.options[i].value === ctrl.value); });
+        };
+      }
+      const input = add(row,"input"), value = add(row,"span","sl-val");
+      input.type = "range"; input.id = title.htmlFor = "ctrl_"+c.id;
+      input.min = c.min; input.max = c.max; input.step = c.step ?? 1;
+      input.oninput = () => change(c.id,input.valueAsNumber);
+      return ctrl => {
+        title.textContent = ctrl.label;
+        if (input.valueAsNumber !== ctrl.value) input.value = ctrl.value;
+        value.textContent = ctrl.display;
+        input.setAttribute("aria-valuetext",ctrl.display);
+      };
+    });
+    function load(preset) {
+      active = preset;
+      values = {...defaults(spec),...preset?.vals};
+      render();
+    }
+    function render() {
+      const s = evaluateScenario(values);
+      const pin = pinned ? evaluateScenario(pinned) : null;
+      const issues = new Set(s.errors);
+      if (pin) for (const msg of pin.errors) issues.add("Pinned · "+msg);
+      $("hdrName").textContent = s.name;
+      document.title = s.name+" · Circuit Strategy Visualizer";
+      $("hdrBadge").textContent = s.badge; show($("hdrBadge"),s.badge);
+      $("thesisText").textContent = s.thesis;
+      $("thesisMeta").textContent = [s.cadence,s.venue].filter(Boolean).map(v => " · "+v).join("");
+      $("btnLevers").setAttribute("aria-expanded",String(drawer));
+      $("btnLevers").textContent = "Rules & Assumptions "+(drawer ? "▴" : "▾");
+      const panel = $("leversDrawer");
+      show(panel,drawer); panel.replaceChildren();
+      if (drawer && s.levers.length) {
+        add(panel,"div","sec-title","Agent rules");
+        const grid = add(panel,"div","levers-grid");
+        for (const l of s.levers) {
+          const cell = add(grid,"div","lever-item");
+          add(cell,"span","lever-gate",l.gate); add(cell,"span","lever-rule",l.rule);
+        }
+      }
+      if (drawer && s.assumptions.length) {
+        add(panel,"div","sec-title","Scenario assumptions");
+        const list = add(panel,"ul");
+        for (const note of s.assumptions) add(list,"li","muted",note);
+      }
+      tabs.forEach((tab,i) => { pressed(tab,active === presets[i]); tab.textContent = s.tabs[i].tab; });
+      show($("btnReset"),active === null);
+      pressed($("btnPin"),!!pin);
+      $("btnPin").textContent = pin ? "Pinned" : "Pin baseline";
+      $("l1Title").textContent = s.title || "1. Scenario inputs";
+      $("l1Meta").textContent = s.meta;
+      controls.forEach((sync,i) => sync(s.controls[i]));
+      const valid = !s.structural.length;
+      show($("decision"),valid);
+      const hasEffects = s.book || s.flows.length || s.steps.length;
+      show($("bookCard"),valid && hasEffects);
+      if (!s.book) $("bookTitle").textContent = "3. Costs & steps";
+      show($("bookBody"),s.book);
+      show($("chartCard"),valid && s.chart);
+      $("invariants")?.remove(); $("warnings")?.remove(); $("warnBadge")?.remove(); $("detailsCard")?.remove(); $("compare")?.remove();
+      $("btnPin").disabled = !valid;
+      if (!valid) return alertBox($("valErrors"),"Invalid scenario",s.structural);
+      $("decision").className = "card "+pillClass(s.verdict.tone);
+      $("vPill").className = "v-pill "+pillClass(s.verdict.tone);
+      $("headline").textContent = s.verdict.headline ?? "";
+      show($("headline"),s.verdict.headline);
+      const flow = $("outcome");
+      flow.replaceChildren();
+      show(flow,s.outcome);
+      if (s.outcome) {
+        for (const [k,name] of [["before","Before"],["action","This check"],["after","After"]]) {
+          const tile = add(flow,"div");
+          add(tile,"span","sec-title",name);
+          add(tile,"strong","",s.outcome[k]);
+        }
+      }
+      $("vPill").textContent = s.verdict.pill;
+      $("vWhy").textContent = s.verdict.text;
+      const gates = $("gatesGrid"), kpis = $("kpisGrid");
+      gates.replaceChildren(); kpis.replaceChildren();
+      show(gates,s.gates.length); show(kpis,s.kpis.length);
+      show($("gatesTitle"),s.gates.length); show($("kpisTitle"),s.kpis.length);
+      for (const g of s.gates) {
+        const card = add(gates,"div","gate-card"), meta = add(card,"div","gate-meta");
+        add(meta,"span","gate-lbl",g.label);
+        add(meta,"span","gate-read",g.reading);
+        add(card,"span","g-badge act-"+g.tone,g.status);
+      }
+      for (const k of s.kpis) {
+        const tile = add(kpis,"div","kpi-tile");
+        add(tile,"div","kpi-lbl",k.label);
+        add(tile,"div","kpi-val "+numClass(k.tone),k.value);
+      }
+      if (s.book) renderBook(s.book);
+      renderExtras(s);
+      compare(pin,s,() => { pinned = null; render(); });
+      if (s.chart) drawChart(s.chart,issues,hasEffects ? 4 : 3);
+      for (const msg of s.errors) issues.add(msg);
+      showDiagnostics(issues);
+    }
+    load(presets.find(p => p.id === qs.get("preset")) ?? initial);
+    document.querySelector("main").hidden = false;
+    if (spec.chart && window.ResizeObserver) {
+      let lastWidth = 0;
+      new ResizeObserver(() => {
+        const width = $("chartFrame").clientWidth;
+        if (width && width !== lastWidth) {
+          lastWidth = width;
+          render();
+        }
+      }).observe($("chartFrame"));
+    }
+  }
+
+  try {
+    const spec = JSON.parse($("strategy-spec").textContent);
+    const issues = validateSpec(spec);
+    if (issues.length) alertBox($("valErrors"),"Visualizer spec validation failed",issues);
+    else start(spec);
+  } catch (e) {
+    document.querySelector("main").hidden = true;
+    alertBox($("valErrors"),e instanceof SyntaxError ? "Invalid JSON in strategy-spec" : "Unable to load visualizer",[e.message]);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+name: MCP manifest
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate server.json against the MCP registry schema
+        run: |
+          schema=$(jq -er '.["$schema"] | select(startswith("https://static.modelcontextprotocol.io/schemas/"))' server.json)
+          python3 -m venv "$RUNNER_TEMP/validator"
+          source "$RUNNER_TEMP/validator/bin/activate"
+          python -m pip install check-jsonschema==0.40.0
+          check-jsonschema --schemafile "$schema" server.json
+      - name: Validate plugin manifests and skills
+        run: node --test tests/manifests.test.mjs

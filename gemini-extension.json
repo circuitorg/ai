@@ -1,0 +1,13 @@
+{
+  "name": "circuit",
+  "version": "0.1.0",
+  "description": "Self-custodial AI trading with passkey controls for swaps, perps, lending, and prediction markets.",
+  "mcpServers": {
+    "circuit": {
+      "httpUrl": "https://api.circuit.org/mcp",
+      "oauth": {
+        "enabled": true
+      }
+    }
+  }
+}
