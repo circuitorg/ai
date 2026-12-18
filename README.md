@@ -16,6 +16,8 @@ This repository is the open-source home for Circuit's MCP manifests ([`server.js
 
 [Website](https://circuit.org) · [App](https://app.circuit.org) · [Docs](https://docs.circuit.org) · [Partner API](https://circuit.org/agentic-trading-api) · [Pricing](https://circuit.org/pricing) · [Safety](https://circuit.org/articles/safety) · [X (@CircuitAI)](https://x.com/CircuitAI) · [Telegram](https://t.me/circuitorg)
 
+**Live Registries:** [Official MCP Registry (`io.github.circuitorg/circuit`)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.circuitorg%2Fcircuit/versions/latest) · [skills.sh (`circuitorg/ai`)](https://skills.sh/circuitorg/ai) · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.circuitorg/circuit) · [Awesome MCP Servers (`circuit-mcp`)](https://mcpservers.org/servers/circuit-mcp)
+
 ---
 
 ## Try BTC Momentum without an account
@@ -30,11 +32,11 @@ Open [`skills/circuit-strategy-visualizer/visualizer.html`](./skills/circuit-str
 
 ## What Circuit Does
 
-- **Trade across venues and chains.** One platform and TypeScript runtime (`circuit:sdk`) covers the markets below — see the [venue and network compatibility matrix](https://docs.circuit.org/agent-developers/sdk-reference/compatibility-matrix) for the full list of supported venues, chains, order types, and simulation limits:
-  - **Perpetuals** across crypto, stocks, ETFs, indices, commodities, FX, and pre-IPO markets.
+- **Crypto trading MCP server across venues and chains.** One remote MCP server (`https://api.circuit.org/mcp`) and deterministic TypeScript runtime (`circuit:sdk`) covers the markets below. See the [venue and network compatibility matrix](https://docs.circuit.org/agent-developers/sdk-reference/compatibility-matrix) for the full list of supported venues, chains, order types, and simulation limits:
+  - **Perpetuals** on Hyperliquid, Lighter, Lighter Robinhood, Derive, Polymarket perps, and QFEX across crypto, stocks, ETFs, indices, commodities, FX, and pre-IPO markets.
   - **Tokenized stocks** routed across Ondo, xStocks, Backpack, Coinbase, and Robinhood for best net shares on your wallet's chain family ([Swap SDK](https://docs.circuit.org/agent-developers/sdk-reference/swap)).
-  - **Spot trading, options, and prediction markets** across connected exchanges and on-chain venues.
-  - **On-chain DeFi** including swaps, cross-chain bridges, lending, liquidity, and rewards across EVM chains and Solana.
+  - **Spot trading, options, and prediction markets** on Polymarket, Kalshi, Derive options, and connected exchange accounts (Kraken, Coinbase, OKX, Binance, Bybit).
+  - **DeFi swaps, bridges, lending, and liquidity** across EVM chains and Solana (Uniswap v3/v4, Relay, Across, CoW Swap, KyberSwap, Velora, Jupiter, Aave V3/V4, Spark, Euler, Morpho, and Kamino).
 - **Deterministic agents, not LLM-on-every-tick.** Language models write code well but make trading decisions inconsistently. Circuit agents are deterministic TypeScript (`circuit:sdk`), so the same inputs always produce the same orders.
 - **Paper trading on live markets.** Backtest supported perpetual strategies on recorded markets. Paper trading uses live order books and supports only [eligible strategies](https://docs.circuit.org/agent-developers/sdk-reference/compatibility-matrix). For example, Derive perps support paper trading, while Derive options require a live account.
 - **Self-custodial by default.** Keys live in attested hardware enclaves where agent code and Circuit staff cannot read them. Export your private keys anytime.
@@ -90,16 +92,26 @@ Give any compatible AI assistant structured instructions for trading over Circui
 gemini extensions install https://github.com/circuitorg/ai
 ```
 
-**Any Agent Skills client** (Codex, Cursor, Claude Code, and others):
+**Cursor** (bundles the remote MCP server and both skills via [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json)):
+
+Add `https://api.circuit.org/mcp` as a remote MCP server in Cursor or install the bundled skills with `npx skills add circuitorg/ai`.
+
+**Any Agent Skills client** (Codex, Cursor, Claude Code, and others; indexed on [skills.sh/circuitorg/ai](https://skills.sh/circuitorg/ai)):
 
 ```bash
 npx skills add circuitorg/ai
 ```
 
-| Skill | Path | What It Covers |
-| --- | --- | --- |
-| `circuit-trading` | [`skills/circuit-trading/SKILL.md`](./skills/circuit-trading/SKILL.md) | Connecting to `https://api.circuit.org/mcp`, searching docs, inspecting state with `read`, paper trading, and passkey-scoped `act` execution. |
-| `circuit-strategy-visualizer` | [`skills/circuit-strategy-visualizer/SKILL.md`](./skills/circuit-strategy-visualizer/SKILL.md) | Exploring strategy rules and hypothetical decisions in standalone interactive HTML. |
+**Official MCP Registry & Directories:**
+
+- Official MCP Registry: [`io.github.circuitorg/circuit`](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.circuitorg%2Fcircuit/versions/latest)
+- Glama MCP Connector: [glama.ai/mcp/connectors/io.github.circuitorg/circuit](https://glama.ai/mcp/connectors/io.github.circuitorg/circuit)
+- Awesome MCP Servers: [mcpservers.org/servers/circuit-mcp](https://mcpservers.org/servers/circuit-mcp)
+
+| Skill | Path | Registry | What It Covers |
+| --- | --- | --- | --- |
+| `circuit-trading` | [`skills/circuit-trading/SKILL.md`](./skills/circuit-trading/SKILL.md) | [skills.sh](https://skills.sh/circuitorg/ai/circuit-trading) | Connecting to `https://api.circuit.org/mcp`, searching docs, inspecting state with `read`, paper trading, and passkey-scoped `act` execution. |
+| `circuit-strategy-visualizer` | [`skills/circuit-strategy-visualizer/SKILL.md`](./skills/circuit-strategy-visualizer/SKILL.md) | [skills.sh](https://skills.sh/circuitorg/ai/circuit-strategy-visualizer) | Exploring strategy rules and hypothetical decisions in standalone interactive HTML. |
 
 ---
 

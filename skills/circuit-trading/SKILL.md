@@ -1,6 +1,6 @@
 ---
 name: circuit-trading
-description: Connect to Circuit's Account MCP server (https://api.circuit.org/mcp) to inspect wallets and sessions, research markets or build private agents via Ask Circuit/Builder, paper trade on live order books, execute passkey-approved actions, and report tool issues via send_feedback.
+description: Connect to Circuit's self-custodial crypto trading MCP server (https://api.circuit.org/mcp) with passkey controls for DeFi swaps, Hyperliquid, Lighter, Derive, Polymarket, and tokenized stocks. Inspect wallets and sessions, build private agents via Ask Circuit/Builder, paper trade on live order books, execute approved actions, and report tool issues via send_feedback.
 ---
 
 # Circuit Trading
