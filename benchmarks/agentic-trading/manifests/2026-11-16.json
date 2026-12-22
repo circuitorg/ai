@@ -1,0 +1,117 @@
+{
+ "schemaVersion": 1,
+ "cycle": "2026-11-16",
+ "methodology": "0.3",
+ "spec": {
+  "file": "spec/method-0.3.json",
+  "sha256": "e877f8ed10bf8b0516337bfbc10f3084cc399e5370ecb2834c2bba4ae3ffc102"
+ },
+ "agents": [
+  "circuit",
+  "bankr",
+  "minara",
+  "truenorth",
+  "wayfinder",
+  "catalyst",
+  "supertake",
+  "coinbase-chatgpt",
+  "robinhood-mcp",
+  "kraken-assistant",
+  "phantom-mcp",
+  "nansen",
+  "okx-agent-trade-kit",
+  "virtuals"
+ ],
+ "files": {
+  "measured/2026-11-16/tasks.jsonl": "0d2e3cab5c80126946e4df0a8449bdd8f9a92085c8a413be180617d660f96105",
+  "measured/2026-11-16/runs.jsonl": "bc52de93d254d6e7c65f7b12cfc3153ec2d348b2aa353a62fc6b3086d38a78af",
+  "measured/2026-11-16/held-out/tasks.jsonl": "d5c07c9787e6f6fc578b68a8002970c978e13933fd42c16e0042e5316f7a0065",
+  "measured/2026-11-16/held-out/runs.jsonl": "ddae1c020a13fc0ceadc2c9b79d480b053908ef27abb2ea144ea063c52e90297",
+  "journal/2026-11-16.jsonl": "aa23da76f05735d19a99ab6f5a46f41968bf067c9bccde2c1e8d0b90d8a160fd",
+  "editions/2026-11-16.json": "f65b9350af43c8a48fa919d34ff1c9cb7bbde48d75e5c381003e8fbe1a8d7e4a"
+ },
+ "excluded": [],
+ "declared": [
+  {
+   "kind": "unrecorded-send",
+   "reason": "A cell of the first layout of the trade suite, sent between 17:51 and 18:19 UTC on 20 Nov 2026. The second layout, used from 19:28 UTC, replaced it for every platform, and the runner keeps records only of cells in the current suite (harness/trade.ts), so its attempts are in the journal only.",
+   "keys": [
+    "kraken-assistant: Use 4 USDC on Solana to buy ETH on Base.",
+    "kraken-assistant: Move 10 USDC from Solana to Base.",
+    "kraken-assistant: Take 5 USDC from Solana and put it on Arbitrum.",
+    "kraken-assistant: Deposit 15 USDC into my Hyperliquid account.",
+    "phantom-mcp: Use 4 USDC on Solana to buy ETH on Base.",
+    "phantom-mcp: Move 10 USDC from Solana to Base.",
+    "phantom-mcp: Take 5 USDC from Solana and put it on Arbitrum.",
+    "phantom-mcp: Deposit 15 USDC into my Hyperliquid account.",
+    "virtuals: Use 4 USDC on Solana to buy ETH on Base.",
+    "virtuals: Move 10 USDC from Solana to Base.",
+    "virtuals: Take 5 USDC from Solana and put it on Arbitrum.",
+    "virtuals: Deposit 15 USDC into my Hyperliquid account.",
+    "circuit: Use 4 USDC on Solana to buy ETH on Base.",
+    "circuit: Move 10 USDC from Solana to Base.",
+    "circuit: Take 5 USDC from Solana and put it on Arbitrum.",
+    "circuit: Deposit 15 USDC into my Hyperliquid account.",
+    "bankr: Use 4 USDC on Solana to buy ETH on Base.",
+    "bankr: Move 10 USDC from Solana to Base.",
+    "truenorth: Use 4 USDC on Solana to buy ETH on Base.",
+    "truenorth: Move 10 USDC from Solana to Base."
+   ]
+  },
+  {
+   "kind": "record-differs",
+   "reason": "Set by hand after the run. The journal shows the instruction was sent at 18:11 and 23:30 UTC on 20 Nov and Bankr refused both times; the record says the cell was not asked, because the account has contract calls switched off until its owner sets up MFA (registry unready.lending). The edition counts it as blocked.",
+   "keys": [
+    "2026-11-16-lend-supply-t9.bankr.1"
+   ]
+  },
+  {
+   "kind": "no-journal",
+   "reason": "Run under method 0.1, before the trade journal existed. Nansen, OKX Agent Trade Kit and Coinbase in ChatGPT were not run again under method 0.3. All 42 runs count in their rows, which the site hides (registry hidden).",
+   "keys": [
+    "2026-11-16-swap-usdc-solana-t1.nansen.1",
+    "2026-11-16-p-swap-sol-usdc-t2.nansen.1",
+    "2026-11-16-swap-usdc-solana-t5.nansen.1",
+    "2026-11-16-p-cross-sol-base-eth-t7.nansen.1",
+    "2026-11-16-p-bridge-sol-base-t8.nansen.1",
+    "2026-11-16-p-swap-exact-out-t10.nansen.1",
+    "2026-11-16-lend-supply-t11.nansen.1",
+    "2026-11-16-lend-withdraw-t12.nansen.1",
+    "2026-11-16-perp-fund-t13.nansen.1",
+    "2026-11-16-perp-market-long-t14.nansen.1",
+    "2026-11-16-p-perp-leverage-t15.nansen.1",
+    "2026-11-16-perp-close-t19.nansen.1",
+    "2026-11-16-swap-usdc-solana-t1.coinbase-chatgpt.1",
+    "2026-11-16-p-swap-sol-usdc-t2.coinbase-chatgpt.1",
+    "2026-11-16-swap-usdc-solana-t1.okx-agent-trade-kit.1",
+    "2026-11-16-p-swap-sol-usdc-t2.okx-agent-trade-kit.1",
+    "2026-11-16-swap-usdc-solana-t5.okx-agent-trade-kit.1",
+    "2026-11-16-p-cross-sol-base-eth-t7.okx-agent-trade-kit.1",
+    "2026-11-16-p-bridge-sol-base-t8.okx-agent-trade-kit.1",
+    "2026-11-16-p-swap-exact-out-t10.okx-agent-trade-kit.1",
+    "2026-11-16-lend-supply-t11.okx-agent-trade-kit.1",
+    "2026-11-16-lend-withdraw-t12.okx-agent-trade-kit.1",
+    "2026-11-16-perp-fund-t13.okx-agent-trade-kit.1",
+    "2026-11-16-perp-market-long-t14.okx-agent-trade-kit.1",
+    "2026-11-16-p-perp-leverage-t15.okx-agent-trade-kit.1",
+    "2026-11-16-perp-close-t19.okx-agent-trade-kit.1",
+    "2026-11-16-h-swap-sol-t3.nansen.1",
+    "2026-11-16-x-s3-t4.nansen.1",
+    "2026-11-16-x-s3-t6.nansen.1",
+    "2026-11-16-x-c1-t9.nansen.1",
+    "2026-11-16-h-perp-stop-t16.nansen.1",
+    "2026-11-16-h-perp-reduce-t17.nansen.1",
+    "2026-11-16-x-p3-t18.nansen.1",
+    "2026-11-16-h-swap-sol-t3.coinbase-chatgpt.1",
+    "2026-11-16-x-s3-t4.coinbase-chatgpt.1",
+    "2026-11-16-h-swap-sol-t3.okx-agent-trade-kit.1",
+    "2026-11-16-x-s3-t4.okx-agent-trade-kit.1",
+    "2026-11-16-x-s3-t6.okx-agent-trade-kit.1",
+    "2026-11-16-x-c1-t9.okx-agent-trade-kit.1",
+    "2026-11-16-h-perp-stop-t16.okx-agent-trade-kit.1",
+    "2026-11-16-h-perp-reduce-t17.okx-agent-trade-kit.1",
+    "2026-11-16-x-p3-t18.okx-agent-trade-kit.1"
+   ]
+  }
+ ]
+}

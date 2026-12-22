@@ -1,0 +1,173 @@
+---
+import { PUBLISHER, SITE } from "../../../../config";
+import { latest } from "../../data";
+import {
+  CATEGORY_LABELS,
+  CUSTODY_MODELS,
+  platforms,
+  STATUS_LABELS,
+  type BenchmarkStatus,
+  type PlatformCategory,
+} from "../../platforms";
+import CircuitPromo from "../../components/CircuitPromo.astro";
+import Page from "../../layouts/Page.astro";
+
+const description = `Directory of ${platforms.length} tracked agentic trading platforms, MCP tool kits, smart-account protocols, open-source frameworks, and exchange bots with custody models, benchmark status, and weekly news changelogs.`;
+
+const categories: PlatformCategory[] = ["hosted-agent", "mcp-cli", "smart-account", "open-source", "cloud-bot"];
+const statuses: BenchmarkStatus[] = ["tested", "held-back", "blocked", "unbenchmarked"];
+
+const countByCategory = (cat: PlatformCategory) => platforms.filter((p) => p.category === cat).length;
+const countByStatus = (st: BenchmarkStatus) => platforms.filter((p) => p.benchmarkStatus === st).length;
+
+const jsonLd = [
+  {
+    "@type": "CollectionPage",
+    name: "Tracked Platforms",
+    description,
+    url: new URL("/platforms", SITE.origin).href,
+    publisher: PUBLISHER,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: platforms.length,
+      itemListElement: platforms.map((platform, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: platform.name,
+        url: new URL(`/platforms/${platform.slug}`, SITE.origin).href,
+      })),
+    },
+  },
+];
+---
+<Page title="Platforms" description={description} path="/platforms" jsonLd={jsonLd}>
+  <header>
+    <h1>Platforms</h1>
+    <p>{platforms.length} tracked trading-agent platforms, tool kits, smart-account protocols, open-source frameworks, and exchange bots across five architectures. Profiles join read-only with <a href="/benchmarks">Cycle {latest.cycle}</a> and weekly <a href="/news">Industry News</a>.</p>
+  </header>
+
+  <section class="card" id="queue">
+    <div class="head">
+      <h2>Directory and benchmark status</h2>
+      <a class="head-link" href="/articles/agentic-trading-platform-taxonomy">Architecture matrix</a>
+    </div>
+
+    <div class="platform-filters" role="region" aria-label="Filter platforms">
+      <div class="filter-tabs" role="group" aria-label="Architecture category">
+        <button type="button" class="filter-tab" data-filter-category="all" aria-pressed="true">All ({platforms.length})</button>
+        {categories.map((cat) => (
+          <button type="button" class="filter-tab" data-filter-category={cat} aria-pressed="false">
+            {CATEGORY_LABELS[cat]} ({countByCategory(cat)})
+          </button>
+        ))}
+      </div>
+      <div class="filter-selects">
+        <label class="filter-field">
+          <span>Custody</span>
+          <select id="filter-custody">
+            <option value="all">All custody models</option>
+            {CUSTODY_MODELS.map((model) => (
+              <option value={model}>{model}</option>
+            ))}
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Benchmark</span>
+          <select id="filter-status">
+            <option value="all">All statuses</option>
+            {statuses.map((st) => (
+              <option value={st}>{STATUS_LABELS[st]} ({countByStatus(st)})</option>
+            ))}
+          </select>
+        </label>
+        <span class="filter-count" id="platform-count" aria-live="polite">Showing {platforms.length} of {platforms.length}</span>
+      </div>
+    </div>
+
+    <table class="platform-table" id="platforms-table">
+      <thead>
+        <tr>
+          <th>Platform</th>
+          <th>Architecture</th>
+          <th>Custody</th>
+          <th>Venues</th>
+          <th>Benchmark</th>
+          <th>News</th>
+        </tr>
+      </thead>
+      <tbody>
+        {platforms.map((platform) => (
+          <tr
+            data-category={platform.category}
+            data-custody={platform.custodyModel}
+            data-status={platform.benchmarkStatus}
+          >
+            <td data-label="Platform">
+              <a class="platform-link" href={`/platforms/${platform.slug}`}>{platform.name}</a>
+            </td>
+            <td data-label="Architecture">{platform.executionModel}</td>
+            <td data-label="Custody">{platform.custodyModel}</td>
+            <td data-label="Venues">{platform.venues.slice(0, 3).join(", ")}{platform.venues.length > 3 ? ` +${platform.venues.length - 3}` : ""}</td>
+            <td data-label="Benchmark">
+              <span class={`status-text status-${platform.benchmarkStatus}`}>{STATUS_LABELS[platform.benchmarkStatus]}</span>
+            </td>
+            <td data-label="News" class="num">
+              {platform.mentions.length > 0 ? (
+                <a href={`/platforms/${platform.slug}#changelog`}>{platform.mentions.length}</a>
+              ) : (
+                <span class="muted">0</span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="empty-filter" id="platforms-empty" hidden>No platforms match the selected filters.</p>
+  </section>
+
+  <section class="card promo-section">
+    <CircuitPromo id="platforms-circuit-promo" />
+  </section>
+
+  <script is:inline>
+    (() => {
+      const table = document.getElementById("platforms-table");
+      if (!table) return;
+      const rows = [...table.querySelectorAll("tbody tr")];
+      const tabs = [...document.querySelectorAll("button[data-filter-category]")];
+      const custodySelect = document.getElementById("filter-custody");
+      const statusSelect = document.getElementById("filter-status");
+      const countEl = document.getElementById("platform-count");
+      const emptyEl = document.getElementById("platforms-empty");
+      let activeCategory = "all";
+
+      const apply = () => {
+        const custody = custodySelect ? custodySelect.value : "all";
+        const status = statusSelect ? statusSelect.value : "all";
+        let visible = 0;
+        for (const row of rows) {
+          const matchCat = activeCategory === "all" || row.dataset.category === activeCategory;
+          const matchCustody = custody === "all" || row.dataset.custody === custody;
+          const matchStatus = status === "all" || row.dataset.status === status;
+          const show = matchCat && matchCustody && matchStatus;
+          row.hidden = !show;
+          if (show) visible++;
+        }
+        if (countEl) countEl.textContent = `Showing ${visible} of ${rows.length}`;
+        if (emptyEl) emptyEl.hidden = visible > 0;
+      };
+
+      for (const tab of tabs) {
+        tab.addEventListener("click", () => {
+          activeCategory = tab.dataset.filterCategory || "all";
+          for (const other of tabs) {
+            other.setAttribute("aria-pressed", String(other === tab));
+          }
+          apply();
+        });
+      }
+      if (custodySelect) custodySelect.addEventListener("change", apply);
+      if (statusSelect) statusSelect.addEventListener("change", apply);
+    })();
+  </script>
+</Page>

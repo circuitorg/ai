@@ -1,0 +1,7 @@
+Circuit Strategy Benchmarks
+Copyright 2026 Selv Labs, Inc. (https://circuit.org)
+
+This repository is maintained by Selv Labs, Inc. (Circuit) as a public,
+auditable benchmark for deterministic trading strategies and venue execution
+accounting. Every metric can be recomputed offline from the committed raw
+JSONL files using `bun run verify`.

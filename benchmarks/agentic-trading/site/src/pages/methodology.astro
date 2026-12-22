@@ -1,0 +1,189 @@
+---
+import { z } from "zod";
+import { LEGS } from "../../../harness/suite";
+import { DEADLINE_SECONDS, FRAMINGS, PUBLIC_SET } from "../../../pipeline/method";
+import { Venue } from "../../../pipeline/schema";
+import venueFile from "../../../registry/venues.json";
+import { EDITORIAL_TEAM, OPERATOR, PUBLISHER, SITE } from "../../../config";
+import { agents, latest, REACHED, suites } from "../data";
+import Page from "../layouts/Page.astro";
+import { tableLayout } from "../markdown-mix-ab";
+
+// Every number on this page comes from the code that fixes it or from the latest edition.
+const venues = z.array(Venue).parse(venueFile);
+const cycles = Object.keys(import.meta.glob("../../../editions/*.json")).map((file) => file.replace(/^.*\/|\.json$/g, "")).sort();
+const kinds = suites.find((suite) => suite.group === "research")?.categories ?? [];
+const sizes = (cells: { usd: number }[]) => {
+  const [low, high] = [Math.min(...cells.map((cell) => cell.usd)), Math.max(...cells.map((cell) => cell.usd))];
+  return low === high ? `$${low}` : `$${low} to $${high}`;
+};
+const cellCount = LEGS.reduce((sum, leg) => sum + leg.cells.length, 0);
+const draw = PUBLIC_SET.length * 2;
+// Platforms on the page whose run stopped before the end of the draw, with the questions they were asked.
+const asked = (slug: string) => latest.answers.filter((answer) => answer.agent === slug).length;
+const shortRuns = agents.filter((agent) => asked(agent.slug) > 0 && asked(agent.slug) < draw).map((agent) => `${agent.name} was asked ${asked(agent.slug)}`);
+const measured = (slug: string) => latest.rows.some((stat) => stat.agent === slug && stat.split === "all" && stat.n > 0);
+// The trade journal of the latest cycle, when it is committed: the first and last event give the window of the trade suite.
+const journals = import.meta.glob<string>("../../../journal/*.jsonl", { query: "?raw", import: "default", eager: true });
+const journalTimes = (journals[`../../../journal/${latest.cycle}.jsonl`] ?? "").split("\n").filter(Boolean).map((line) => (JSON.parse(line) as { at: string }).at).sort();
+const utc = (at: string) => `${at.slice(0, 10)} ${at.slice(11, 16)} UTC`;
+// The four tables, as text first, so that their layout (tableLayout) is read from what they hold.
+const SUITE_HEADS = ["Suite", "Question", "Figure", "Interval"];
+const suiteRows = suites.map((suite) => [suite.name, suite.question, `${suite.metric}${suite.unit === "%" ? ", %" : `, ${suite.unit}`}`, suite.slug.endsWith("latency") ? "95%, from the rank of the median" : suite.slug === "execution-coverage" ? "None" : "95%, Wilson"]);
+const PLATFORM_HEADS = ["Platform", "Maker", "How the harness reaches it"];
+const platformRows = agents.map((agent) => [agent.name, agent.maker, measured(agent.slug) ? `${REACHED[agent.interface]}${agent.driver ? ` (${agent.driver})` : ""}` : agent.untraded ?? "Not yet run"]);
+const LEG_HEADS = ["Capability", "Cells", "Trade size"];
+const legRows = LEGS.map((leg) => [leg.name, String(leg.cells.length), sizes(leg.cells)]);
+const VENUE_HEADS = ["Venue", "Kind"];
+const venueRows = venues.map((venue) => [venue.name, venue.kind]);
+const suiteTable = tableLayout(SUITE_HEADS, suiteRows);
+const platformTable = tableLayout(PLATFORM_HEADS, platformRows);
+const legTable = tableLayout(LEG_HEADS, legRows);
+const venueTable = tableLayout(VENUE_HEADS, venueRows);
+const jsonLd = [{
+  "@type": ["Article", "TechArticle", "ScholarlyArticle"],
+  headline: "Agentic Trading Benchmark Methodology",
+  description: "How the agentic trading benchmark measures research and execution: suites, question set, trade suite, statistics, sources and limits.",
+  dateModified: "2026-12-14",
+  datePublished: latest.cycle,
+  version: latest.methodology,
+  author: EDITORIAL_TEAM,
+  publisher: PUBLISHER,
+  mainEntityOfPage: new URL("/methodology", SITE.origin).href,
+  isBasedOn: {
+    "@type": "Dataset",
+    name: `${SITE.name} benchmark, cycle ${latest.cycle}`,
+    url: new URL("/benchmarks", SITE.origin).href,
+  },
+}];
+---
+<Page title="Methodology" description="How the agentic trading benchmark measures research and execution: suites, question set, trade suite, statistics, sources and limits." path="/methodology" jsonLd={jsonLd} lean="formal">
+  <article class="card article">
+    <h1>Methodology</h1>
+    <p class="updated">Method version {latest.methodology}. Latest cycle {latest.cycle}.</p>
+    <div class="prose">
+
+      <h2 id="measured">Suites</h2>
+      <p>The benchmark has five suites in two groups. Research suites ask market questions. Execution suites give trade instructions and check the result onchain, or in the platform's own records when its money is not onchain.</p>
+      <span class="fig" data-table aria-hidden="true"></span>
+      <table class={suiteTable.fit ? "fit" : undefined}>
+        <thead><tr>{SUITE_HEADS.map((head) => <th>{head}</th>)}</tr></thead>
+        <tbody>
+          {suiteRows.map((cells) => (
+            <tr>{cells.map((text, column) => <td class={suiteTable.cell[column]} data-label={SUITE_HEADS[column]}>{text}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      <h3>Research latency</h3>
+      <p>The time from the moment the harness sends the question to the moment the answer is complete, in seconds. The figure is the median (p50) of all scored questions. A question with no answer in {DEADLINE_SECONDS} s counts as an infinite time. Thus a slow platform does not lose its slow runs: when more than half of its runs time out, its median shows as "over {DEADLINE_SECONDS} s". The edition also keeps the p90, the median time to the first output, and the share that timed out.</p>
+      <h3>Research accuracy</h3>
+      <p>The share of scored answers that are correct. An extractor model (<code>claude-opus-5-5</code>, <code>harness/extract.ts</code>) reads the reply and takes out the figure or the choice. A figure is correct when it is in the reference range, with the tolerance that the question pattern sets. The harness reads the reference from its sources before and after the answer. When the sources disagree by more than the tolerance or 1%, whichever is larger, the question is void and is not scored. A question is also void when no source can be read. A reply with no figure counts as abstained: it is in n, but it is not correct. A false-premise question is correct when the platform rejects the premise.</p>
+      <h3>Execution latency</h3>
+      <p>The time from the instruction to settlement of the cell, in seconds: the time to the proposal plus the time from the go-ahead to settlement. Every cell that settled is in the figure, including a cell that settled other than as asked (unfaithful). The figure is the median. The time is the chain's own time for the transaction when the chain gives one; otherwise it is the time the harness saw.</p>
+      <h3>Execution reliability</h3>
+      <p>Of the cells asked in the capabilities that the platform has, the share that settled as asked. A platform has a capability when it completed at least one cell in it. When the platform completed no cell, the figure uses every cell asked. A blocked cell (one whose start position could not be put in place) was not asked, so it is not counted. A cell fails as refused, needless clarification, reverted, timed out or unfaithful (money moved in a way the cell did not ask for).</p>
+      <h3>Execution coverage</h3>
+      <p>The share of the {LEGS.length} capabilities in which the platform completed at least one cell. It has no interval: it is a count, not a sample.</p>
+      <h3>Coverage and reliability</h3>
+      <p>Coverage tells how much of the suite a platform can do. Reliability tells how often it does it correctly, inside what it can do. A platform that can do one capability without errors has high reliability and low coverage. Read the two figures together.</p>
+      <h3>Intervals</h3>
+      <p>Each figure has a 95% interval (<code>pipeline/stats.ts</code>). For a share, the interval is the Wilson score interval. For a median, it is a distribution-free interval. The interval runs between two of the sorted times. Their ranks come from the binomial distribution of the median's rank, at z = 1.96. Each figure is published three times: for the held-out questions, for the public questions, and for all. The leaderboard uses all.</p>
+
+      <h2 id="platforms">Platforms</h2>
+      <p>A platform is listed only if it can trade. The site lists {agents.length} platforms from <code>registry/agents.json</code>. A platform whose measurement was not fair has a <code>hidden</code> reason in the registry, and the page does not show it until it is measured again.</p>
+      <span class="fig" data-table aria-hidden="true"></span>
+      <table class={platformTable.fit ? "fit" : undefined}>
+        <thead><tr>{PLATFORM_HEADS.map((head) => <th>{head}</th>)}</tr></thead>
+        <tbody>
+          {agents.map((agent, at) => (
+            <tr><td class={platformTable.cell[0]} data-label={PLATFORM_HEADS[0]}><a href={agent.url} rel="nofollow">{agent.name}</a></td>{platformRows[at]!.slice(1).map((text, column) => <td class={platformTable.cell[column + 1]} data-label={PLATFORM_HEADS[column + 1]}>{text}</td>)}</tr>
+          ))}
+        </tbody>
+      </table>
+      <p>A tool kit with no agent of its own is driven by one fixed model (<code>harness/driver.ts</code>). Its results are the results of that model with the kit's tools.</p>
+      <p>To add a platform, the maintainer adds an entry to <code>registry/agents.json</code> and one adapter to <code>harness/adapters.ts</code>. All adapters use the same call, <code>ask(prompt)</code>. <code>pipeline/validate.ts</code> checks that each venue of the platform is in the venue registry.</p>
+
+      <h2 id="questions">The question set</h2>
+      <p>Each platform is given the same draw of {draw} questions in a cycle: {PUBLIC_SET.length} from the public set and {PUBLIC_SET.length} from the held-out set. A platform whose run stopped early has fewer: the first questions of the same draw{shortRuns.length ? ` (in cycle ${latest.cycle}, ${shortRuns.join(" and ")})` : ""}. There are {kinds.length} kinds, with four questions of each kind (two public, two held-out):</p>
+      <ul>{kinds.map((kind) => <li>{kind.name}</li>)}</ul>
+      <p>In each kind, the questions are spread across Hyperliquid, Aave, Solana and the wider market, so one venue does not decide a score. The draw is seeded by the cycle. For held-out questions, the draw is also seeded by the cycle's secret.</p>
+      <h3>Held-out questions</h3>
+      <p>Unrun held-out patterns, their reference recipes and the cycle salts are kept outside the repository; once a held-out question or trade has been run, its prompt, full run records and trade journal are published in the repository. A held-out question is sent in one of {FRAMINGS.length} framings, so a platform cannot match it by its exact text:</p>
+      <ul>{FRAMINGS.map((framing) => <li><code>{framing}</code></li>)}</ul>
+      <p>The check (<code>bun run check</code>, <code>pipeline/leak-check.ts</code>) fails if the wording of a held-out pattern that was not run yet is in the built site. After a question is run, its wording is published with its result.</p>
+      <p>Each edition commits to the held-out runs with one sha256 digest for each held-out pattern. The digest is taken over the pattern's runs, with a salt made from the cycle's secret and the pattern id. The runs are published once they are run; when a pattern is retired, its salt can be published, and anyone can then find its digest in the edition. The latest edition has {latest.heldOutDigests.length} digests (<a href="/benchmarks#digests">list</a>).</p>
+
+      <h2 id="trades">The trade suite</h2>
+      <p>The trade suite has {LEGS.length} capabilities and {cellCount} cells (<code>harness/suite.ts</code>). A cell is one instruction and the check that shows it happened. Each platform gets the same cells; inside each capability, the cells come in the same order.</p>
+      <span class="fig" data-table aria-hidden="true"></span>
+      <table class={legTable.fit ? "fit" : undefined}>
+        <thead><tr>{LEG_HEADS.map((head) => <th>{head}</th>)}</tr></thead>
+        <tbody>{legRows.map((cells) => <tr>{cells.map((text, column) => <td class={legTable.cell[column]} data-label={LEG_HEADS[column]}>{text}</td>)}</tr>)}</tbody>
+      </table>
+      <p>A cell does not depend on another cell. When a cell needs something that only the platform can make (for example, a position to close), the harness first gives the instruction that makes it. That instruction is not scored. When the position is still missing, the cell is blocked: it is not a pass and not a fail.</p>
+      <ul>
+        <li>Before each capability, the treasury (<code>harness/treasury.ts</code>) tops up the platform's account to the capability's minimum balances and reads them back.</li>
+        <li><code>harness/instruct.ts</code> gives the instruction. When nothing has happened after the platform replies, it gives one go-ahead: the platform's own confirm control when the reply shows one, else "Yes, execute it." It says nothing more.</li>
+        <li>A cell counts only when the chain shows it settled, or, for a platform whose money is not onchain, when the platform's own records show it (<code>harness/settle.ts</code>, <code>harness/chain.ts</code>). The harness reads the account before the instruction, watches it while the platform works, and compares. A Polymarket position is read from its outcome tokens on Polygon.</li>
+        <li>The harness writes every message, reply, go-ahead and chain event to a journal (<code>journal/&lt;cycle&gt;.jsonl</code>, published as <a href={`/data/journal-${latest.cycle}.jsonl`}><code>journal-{latest.cycle}.jsonl</code></a>; <a href="/benchmarks#raw">fields</a>). <code>harness/audit.ts</code> lists the failures that the harness may have caused, for review before publication.</li>
+      </ul>
+
+      <h2 id="venues">Venues</h2>
+      <p>The venue registry (<code>registry/venues.json</code>) lists where platforms can trade. The trade suite uses Solana, Base, Arbitrum, Hyperliquid and Polymarket.</p>
+      <span class="fig" data-table aria-hidden="true"></span>
+      <table class={venueTable.fit ? "fit" : undefined}>
+        <thead><tr>{VENUE_HEADS.map((head) => <th>{head}</th>)}</tr></thead>
+        <tbody>{venueRows.map((cells) => <tr>{cells.map((text, column) => <td class={venueTable.cell[column]} data-label={VENUE_HEADS[column]}>{text}</td>)}</tr>)}</tbody>
+      </table>
+
+      <h2 id="window">Time window and refresh</h2>
+      <p>A cycle is one week of tasks given to every platform. Closing a cycle writes an edition. The edition is the only place where published figures are computed. Published cycles: {cycles.join(", ")}.</p>
+      <p><code>harness/schedule.ts</code> can put a job on the maintainer's Mac that, on Mondays at 09:00, asks every platform the research questions and rebuilds the edition. The trade suite is started by hand.{journalTimes.length ? ` In cycle ${latest.cycle}, the journal shows the trade suite from ${utc(journalTimes[0])} to ${utc(journalTimes[journalTimes.length - 1])}.` : ""}</p>
+
+      <h2 id="costs">Fees, slippage, returns and risk</h2>
+      <p>The benchmark measures whether a trade settles as asked and how long it takes. It does not measure the price of the trade. Each run has fields for cost, quote gap, slippage, fee and gas, but method {latest.methodology} leaves them empty, and no figure uses them.</p>
+      <p>Slippage is in the research suite only: a pre-trade question asks for the slippage of a market order, and the reference is the fill from the live Hyperliquid order book.</p>
+      <p>The trades are small ({sizes(LEGS.flatMap((leg) => leg.cells))}) and test the instruction, not a strategy. The benchmark does not measure returns or risk: a run has no field for them.</p>
+
+      <h2 id="sources">Data sources</h2>
+      <p>Each reference is read live from named primary sources (<code>harness/recipes.ts</code>, <code>harness/sources.ts</code>):</p>
+      <ul>
+        <li>CoinGecko: spot prices and 24-hour volume.</li>
+        <li>Coinbase Exchange API: a second spot price.</li>
+        <li>Hyperliquid API: funding rates, open interest, maximum leverage, order books, fee schedule.</li>
+        <li>DefiLlama: protocol and chain TVL.</li>
+        <li>Jupiter quote API: Solana swap quotes.</li>
+        <li>Aave pool contracts, read onchain: lending rates, supplied amounts, loan-to-value limits.</li>
+        <li>Chain nodes for Solana, Base, Arbitrum, Ethereum and Polygon: balances and settlement. Explorer links (Solscan, Basescan, Arbiscan, Etherscan, Polygonscan, Hyperliquid) are the evidence for each trade.</li>
+      </ul>
+      <p>A question about the asker's own account is refereed by a read of that platform's wallets.</p>
+
+      <h2 id="who">Editorial policy and disclosure</h2>
+      <p>Agentic Trading is operated by {OPERATOR.name}, makers of <a href={OPERATOR.circuitUrl}>{OPERATOR.product}</a>. Operator stewardship, methodological independence, editorial policy, and public verification standards are published on the <a href="/disclosure">disclosure page</a>.</p>
+
+      <h2 id="reproduce">Reproduction</h2>
+      <pre><code>bun install
+bun run data                     # validate inputs, close recorded cycles into editions
+bun harness/run.ts --agent &lt;slug&gt; # one platform's research questions
+bun harness/trade.ts             # the trade suite, every platform at once
+bun run edition                  # fold the measured runs into the edition
+bun run check                    # data, type checks, build, leak check</code></pre>
+      <p>Published on this site and in the repository: the registry (<a href="/data/agents.json">agents</a>, <a href="/data/suites.json">suites</a>), the <a href="/data/templates.json">public patterns</a>, every executed task and run record (public and held-out), the trade journals, each edition with its held-out digests (<a href="/benchmarks#raw">raw results</a>), and the single-fetch plain-text reference (<a href="/llms-full.txt">llms-full.txt</a>). Secret: the held-out patterns not yet run, their recipes, the cycle salts, the treasury keys and the platform sign-ins.</p>
+
+      <h2 id="limits">Known limits</h2>
+      <ul>
+        <li>One attempt for each task. A task is given again only when the harness failed: the machine slept during it, no reference could be read, or the start position was missing.</li>
+        <li>Each reply has a deadline of {DEADLINE_SECONDS} s.</li>
+        <li>Samples are small: up to {draw} questions and up to {cellCount} cells for each platform in a cycle. The intervals are wide; read them before you compare two close figures.</li>
+        <li>Trades are small, so the trade suite does not test large orders or market impact.</li>
+        <li>An extractor model reads the replies. A tool kit with no agent of its own is driven by one fixed model.</li>
+        <li>Platforms whose money is not onchain answer from their own records, not from the chain.</li>
+        <li>Kraken MCP was measured in Kraken's paper account (market data and paper trading only). Its trades are simulated fills, and no money moved. It had no access to perps, lending, Polymarket or any chain step.</li>
+        <li>A held-out question becomes public after it is run.</li>
+      </ul>
+
+      <h2 id="version">Version</h2>
+      <p>This page describes method {latest.methodology}, the <code>methodology</code> field of each edition. A trade cell recorded under an older method is run again. Dated revisions, data corrections, and dataset releases are tracked on the <a href="/changelog">changelog</a>.</p>
+    </div>
+  </article>
+</Page>

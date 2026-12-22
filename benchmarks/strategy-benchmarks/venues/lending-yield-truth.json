@@ -1,0 +1,47 @@
+{
+  "schema": "circuit-lending-yield-truth/v1",
+  "as_of_utc": "2026-12-21T00:00:00Z",
+  "source_refs": [
+    "circuitorg/monorepo#9433 (shared paper loan accounting across six venues)",
+    "circuitorg/monorepo#9421 (estimatedYield net APR on GET /v1/agents)",
+    "https://circuit.org/agents/weeth-eth-loop/report"
+  ],
+  "shared_paper_engine_venues": [
+    {
+      "venue": "Aave V3",
+      "chain": "Ethereum / Base / EVM",
+      "accounting_verified": "supply, borrow, reserve cap headroom check, repayment, withdrawal",
+      "missing_rate_behavior": "suppresses net APR estimate rather than treating missing staking yield as 0%"
+    },
+    {
+      "venue": "Aave V4",
+      "chain": "EVM",
+      "accounting_verified": "premium offset debt accrual (6.25% premium probe: 1.0673% -> 0.5336% -> 0.00% on repayment)",
+      "missing_rate_behavior": "suppresses estimate when borrow rate missing"
+    },
+    {
+      "venue": "Spark",
+      "chain": "Ethereum",
+      "accounting_verified": "live WETH reserve headroom enforcement and full unwind",
+      "missing_rate_behavior": "suppresses estimate when input rate stale or missing"
+    },
+    {
+      "venue": "Euler",
+      "chain": "EVM",
+      "accounting_verified": "shared position book collateral, debt shares, accrual, withdrawal guard",
+      "missing_rate_behavior": "fails closed on stale rate"
+    },
+    {
+      "venue": "Morpho Blue",
+      "chain": "Base / Ethereum",
+      "accounting_verified": "Base weETH + Morpho WETH debt benchmark: +8.1054% net APR in PR #9421/#9433 replay; +4.99% 365d 10x guarded loop net ETH yield",
+      "missing_rate_behavior": "preserves equity ($1,017.92) while withholding net APR estimate when staking rate removed"
+    },
+    {
+      "venue": "Kamino",
+      "chain": "Solana",
+      "accounting_verified": "3 swaps + 3 deposits + 80 USDC paper loan full unwind under RPC throttling",
+      "missing_rate_behavior": "fails closed on stale rate"
+    }
+  ]
+}

@@ -1,0 +1,139 @@
+---
+import { EDITORIAL_TEAM, PUBLISHER, SITE } from "../../../config";
+import { latest } from "../data";
+import { platforms } from "../platforms";
+import Page from "../layouts/Page.astro";
+
+type ChangeEntry = {
+  date: string;
+  version: string;
+  title: string;
+  summary: string;
+  links: { label: string; href: string }[];
+};
+
+const ENTRIES: ChangeEntry[] = [
+  {
+    date: "2026-12-14",
+    version: `Method ${latest.methodology}`,
+    title: "Citation blocks, changelog, and four empirical category guides",
+    summary:
+      "Added plain-text, Markdown, and BibTeX citation boxes preserving 95% confidence intervals across benchmarks, platform dossiers, Industry News issues, and articles. Published this changelog and four guides covering MCP trading servers, Hyperliquid perpetuals, Aave DeFi lending, and self-custodial permission models using Cycle 2026-11-16 data.",
+    links: [
+      { label: "Articles", href: "/articles" },
+      { label: "Benchmarks", href: "/benchmarks" },
+      { label: "llms-full.txt", href: "/llms-full.txt" },
+    ],
+  },
+  {
+    date: "2026-12-11",
+    version: `Method ${latest.methodology}`,
+    title: `Living platform dossiers (${platforms.length} platforms), Industry News, and weekly ledger`,
+    summary:
+      "Published canonical /platforms/<slug> dossiers joining architecture, custody, venues, Cycle 2026-11-16 intervals, and weekly Industry News mentions. Added Industry News archive, RSS feed, machine-readable weekly-ledger.json and weekly-ledger.csv datasets, /llms-full.txt single-fetch reference, neutral /disclosure policy, and sitemap-driven IndexNow submission.",
+    links: [
+      { label: "Platforms", href: "/platforms" },
+      { label: "Industry News", href: "/news" },
+      { label: "Weekly ledger JSON", href: "/data/weekly-ledger.json" },
+      { label: "Disclosure", href: "/disclosure" },
+    ],
+  },
+  {
+    date: "2026-12-06",
+    version: `Method ${latest.methodology}`,
+    title: "SHA-256 edition manifests and offline replay verification",
+    summary:
+      "Committed verifiable SHA-256 manifests and deterministic recomputation tools so anyone can verify Cycle 2026-11-16 (554 runs, 14 registry entries, 46 public tasks, 32 held-out tasks) with bun run verify and replay recorded trade journals with bun run replay without keys or accounts.",
+    links: [
+      { label: "Raw results", href: "/benchmarks#raw" },
+      { label: "Methodology", href: "/methodology#reproduce" },
+    ],
+  },
+  {
+    date: "2026-12-03",
+    version: `Method ${latest.methodology}`,
+    title: "Restored Hyperliquid SOL 5x leverage cell in Cycle 2026-11-16",
+    summary:
+      "Restored the previously omitted SOL 5x Hyperliquid leverage cell in the 2026-11-16 edition, updating the trade suite count to 23 scored cells across 7 capabilities and aligning all published charts, CSV files, and articles with the public trade journal.",
+    links: [
+      { label: "Cycle 2026-11-16 edition JSON", href: "/data/edition-2026-11-16.json" },
+      { label: "Trade journal JSONL", href: "/data/journal-2026-11-16.jsonl" },
+    ],
+  },
+  {
+    date: "2026-11-16",
+    version: "Method 0.3",
+    title: "Cycle 2026-11-16 benchmark closed under Method 0.3",
+    summary:
+      "Closed the first full benchmark cycle under Method 0.3: 32 seeded market research questions (16 public, 16 held-out with SHA-256 salted digests) and 23 real-money onchain trade cells ($1.60 to $25) across 7 capabilities. Method 0.3 replaced earlier Method 0.1 and 0.2 drafts by standardizing the 120 s reply deadline, Wilson 95% intervals for shares, distribution-free rank intervals for medians, and onchain settlement checks.",
+    links: [
+      { label: "Benchmarks", href: "/benchmarks" },
+      { label: "Held-out digests", href: "/benchmarks#digests" },
+      { label: "Methodology", href: "/methodology" },
+    ],
+  },
+];
+
+const lastUpdated = ENTRIES[0]?.date ?? latest.cycle;
+
+const jsonLd = [
+  {
+    "@type": "WebPage",
+    name: "Changelog",
+    description: "Version history for Agentic Trading benchmark methodology, Cycle 2026-11-16 data corrections, and public dataset releases.",
+    datePublished: "2026-11-16",
+    dateModified: lastUpdated,
+    author: EDITORIAL_TEAM,
+    publisher: PUBLISHER,
+    mainEntityOfPage: new URL("/changelog", SITE.origin).href,
+  },
+  {
+    "@type": "ItemList",
+    name: "Agentic Trading methodology and dataset changelog",
+    numberOfItems: ENTRIES.length,
+    itemListElement: ENTRIES.map((entry, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: `${entry.date} (${entry.version}): ${entry.title}`,
+      url: new URL(`/changelog#change-${entry.date}`, SITE.origin).href,
+    })),
+  },
+];
+---
+<Page
+  title="Changelog"
+  description="Version history for Agentic Trading benchmark methodology, Cycle 2026-11-16 data corrections, and public dataset releases."
+  path="/changelog"
+  jsonLd={jsonLd}
+  lean="formal"
+>
+  <article class="card article">
+    <h1>Changelog</h1>
+    <p class="updated">Method version {latest.methodology}. Latest cycle {latest.cycle}. Updated <time datetime={lastUpdated}>{lastUpdated}</time>.</p>
+    <div class="prose">
+      <p>Every methodology revision, edition correction, and machine-readable dataset release is logged below with dates and links to the affected files. Verify the current dataset locally with <code>bun run verify</code> and replay trade transcripts with <code>bun run replay</code>.</p>
+
+      <h2 id="history">Release and methodology history</h2>
+      <ul class="changelog-list">
+        {ENTRIES.map((entry) => (
+          <li id={`change-${entry.date}`}>
+            <span class="changelog-meta">
+              <time datetime={entry.date}>{entry.date}</time> · {entry.version}
+            </span>
+            <strong>{entry.title}</strong>
+            <span class="changelog-excerpt">{entry.summary}</span>
+            <span class="changelog-links">
+              {entry.links.map((link, idx) => (
+                <>{idx > 0 && " · "}<a href={link.href}>{link.label}</a></>
+              ))}
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      <h2 id="policy">Correction and versioning rules</h2>
+      <p>Published benchmark editions are immutable once closed unless a scoring or omission error is confirmed against the committed run logs and onchain transactions. Any correction updates the affected edition file, SHA-256 manifest, and this page with the exact UTC date of the change.</p>
+      <p>Figures recorded under different methodology versions are not merged into a single series. A trade cell or question format that changes between method versions is run again in the next cycle (<a href="/methodology#version">methodology version policy</a>).</p>
+    </div>
+  </article>
+</Page>

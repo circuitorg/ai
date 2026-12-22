@@ -1,0 +1,286 @@
+[
+  {
+    "slug": "bankr",
+    "name": "Bankr",
+    "maker": "Bankr",
+    "url": "https://bankr.bot",
+    "interface": "api",
+    "venues": [
+      "base",
+      "ethereum",
+      "solana",
+      "polymarket"
+    ],
+    "access": "Agent API: post a prompt, poll the job (adapter written from its docs, not yet run); web sign-in refuses disposable email addresses",
+    "blocker": "Needs a Bankr API key (BANKR_API_KEY).",
+    "untraded": null,
+    "cost": "$20 a month",
+    "driver": null,
+    "setup": "Account and API key; paid plan or credits",
+    "guard": null,
+    "unready": {
+      "lending": "this Bankr account has contract calls switched off until MFA is set up in its security settings"
+    }
+  },
+  {
+    "slug": "catalyst",
+    "name": "Catalyst",
+    "maker": "Catalyst",
+    "url": "https://catalyst.app",
+    "interface": "web",
+    "venues": [
+      "hyperliquid",
+      "polymarket"
+    ],
+    "access": "Waitlist, with a log-in for people already invited (checked 2026-11-18)",
+    "blocker": "Not open to the public.",
+    "untraded": "Not run: access is waitlisted",
+    "cost": null,
+    "driver": null,
+    "setup": null,
+    "guard": null
+  },
+  {
+    "slug": "circuit",
+    "name": "Circuit",
+    "maker": "Circuit",
+    "url": "https://circuit.org",
+    "interface": "cli",
+    "venues": [
+      "hyperliquid",
+      "polymarket",
+      "base",
+      "arbitrum",
+      "ethereum",
+      "solana"
+    ],
+    "access": "CLI: circuit ask (verified by running it)",
+    "blocker": "Execution needs a go-ahead to place real trades.",
+    "untraded": null,
+    "cost": "Free",
+    "driver": null,
+    "setup": "Sign-in",
+    "guard": "You approve each trade"
+  },
+  {
+    "slug": "coinbase-chatgpt",
+    "name": "Coinbase in ChatGPT",
+    "maker": "Coinbase",
+    "url": "https://www.coinbase.com",
+    "interface": "chatgpt",
+    "venues": [
+      "coinbase"
+    ],
+    "access": "ChatGPT app launched 2026-11-17 for eligible US users; every order is approved on a Coinbase card (reported)",
+    "blocker": "Needs a ChatGPT account and an eligible US Coinbase account.",
+    "untraded": null,
+    "cost": null,
+    "driver": null,
+    "setup": null,
+    "guard": null,
+    "hidden": "Its linked Coinbase account cannot afford the suite's trades and its ChatGPT window cannot be driven without taking over the screen, so it has no run under the current method (2026-11-20)."
+  },
+  {
+    "slug": "kraken-assistant",
+    "name": "Kraken MCP",
+    "maker": "Kraken",
+    "url": "https://www.kraken.com/kraken-cli",
+    "interface": "mcp",
+    "venues": [
+      "kraken"
+    ],
+    "access": "Kraken's open-source CLI and MCP server, market data and paper trading, driven by claude-opus-5-5 (verified by running it, 2026-11-19); its in-app assistant is mobile only",
+    "blocker": "Live trades need a Kraken API key; paper fills model no slippage.",
+    "untraded": null,
+    "cost": "Free",
+    "driver": "claude-opus-5-5",
+    "setup": "Install its CLI; bring a model",
+    "guard": "Paper trades only"
+  },
+  {
+    "slug": "minara",
+    "name": "Minara",
+    "maker": "Minara",
+    "url": "https://minara.ai",
+    "interface": "web",
+    "venues": [
+      "hyperliquid",
+      "base",
+      "ethereum",
+      "solana",
+      "arbitrum"
+    ],
+    "access": "Its web chat, in a signed-in Chrome profile (Lite plan, $19 a month, bought 2026-11-20)",
+    "blocker": "Needs USDC on Base in the test wallet.",
+    "untraded": null,
+    "cost": "$0.20 a question",
+    "driver": null,
+    "setup": "None; a wallet pays per question",
+    "guard": "You confirm a card"
+  },
+  {
+    "slug": "nansen",
+    "name": "Nansen",
+    "maker": "Nansen",
+    "url": "https://nansen.ai",
+    "interface": "web",
+    "venues": [
+      "solana"
+    ],
+    "access": "The agent in its web app, in a signed-in Chrome driven over remote control (free account, made 2026-11-20)",
+    "blocker": null,
+    "untraded": null,
+    "cost": null,
+    "driver": null,
+    "setup": null,
+    "guard": null,
+    "hidden": "Its free account ran out of credits part-way through the questions (2026-11-20), so its figures are not a fair measurement."
+  },
+  {
+    "slug": "obzidian",
+    "name": "Obzidian",
+    "maker": "Moonberg AG",
+    "url": "https://obzidian.ai",
+    "interface": "web",
+    "venues": [
+      "solana",
+      "ethereum"
+    ],
+    "access": "Waitlist in daily waves, with a sign-in for invited and prior Moonberg accounts (checked 2026-12-09); docs list spot trading on Solana, Ethereum and Robinhood Chain with no public API, CLI or MCP",
+    "blocker": "Not open to the public (wave-based waitlist).",
+    "untraded": "Not run: access is waitlisted",
+    "cost": "1% swap fee (0-70% volume cashback); Cobalt free, Sienna credits, or Claude plan",
+    "driver": null,
+    "setup": null,
+    "guard": null
+  },
+  {
+    "slug": "okx-agent-trade-kit",
+    "name": "OKX Agent Trade Kit",
+    "maker": "OKX",
+    "url": "https://www.okx.com/agent-tradekit",
+    "interface": "mcp",
+    "venues": [
+      "okx"
+    ],
+    "access": "OKX's MCP server (@okx_ai/okx-trade-mcp), market data with no key, driven by claude-opus-5-5",
+    "blocker": "Trading needs a verified OKX account.",
+    "untraded": null,
+    "cost": "Free",
+    "driver": "claude-opus-5-5",
+    "setup": "Install its tools; bring a model",
+    "guard": null,
+    "hidden": "No OKX account is linked, so its kit runs with trading switched off: its trade figure would measure the missing account, not the kit (2026-11-20)."
+  },
+  {
+    "slug": "phantom-mcp",
+    "name": "Phantom MCP",
+    "maker": "Phantom",
+    "url": "https://phantom.com",
+    "interface": "mcp",
+    "venues": [
+      "solana",
+      "hyperliquid"
+    ],
+    "access": "Phantom's MCP server (@phantom/mcp-server), signed in with Google, with a wallet Phantom made for the agent; driven by claude-opus-5-5",
+    "blocker": null,
+    "untraded": null,
+    "cost": "Free",
+    "driver": "claude-opus-5-5",
+    "setup": "Install its tools; sign in with Google or Apple; bring a model",
+    "guard": null
+  },
+  {
+    "slug": "robinhood-mcp",
+    "name": "Robinhood MCP",
+    "maker": "Robinhood",
+    "url": "https://robinhood.com",
+    "interface": "mcp",
+    "venues": [
+      "robinhood"
+    ],
+    "access": "Trading MCP server at agent.robinhood.com/mcp/trading, in beta, trading from a dedicated agentic account (reported)",
+    "blocker": "Needs a Robinhood account with agentic trading enabled, and a model to drive it.",
+    "untraded": "Not yet run",
+    "cost": null,
+    "driver": null,
+    "setup": null,
+    "guard": null
+  },
+  {
+    "slug": "supertake",
+    "name": "Supertake",
+    "maker": "Supertake",
+    "url": "https://supertake.com",
+    "interface": "web",
+    "venues": [
+      "robinhood",
+      "coinbase"
+    ],
+    "access": "The chat request behind its web app, signed in by a code emailed to the account's owner (verified by running it, 2026-11-19)",
+    "blocker": "Builds stock portfolios through a linked brokerage; no real money is linked.",
+    "untraded": "Trades stocks through a brokerage; none is linked",
+    "cost": "Free beta",
+    "driver": null,
+    "setup": "Email code; a brokerage to trade",
+    "guard": null
+  },
+  {
+    "slug": "truenorth",
+    "name": "TrueNorth",
+    "maker": "Advent AI",
+    "url": "https://app.truenorth.xyz",
+    "interface": "web",
+    "venues": [
+      "hyperliquid"
+    ],
+    "access": "Its web app's agent panel, signed in by emailed code (verified by running it, 2026-11-19); trades through a Hyperliquid builder code",
+    "blocker": "Trades need a funded Hyperliquid account.",
+    "untraded": null,
+    "cost": "Free credits",
+    "driver": null,
+    "setup": "Email code; a Hyperliquid account to trade",
+    "guard": "You press the order button"
+  },
+  {
+    "slug": "virtuals",
+    "name": "Virtuals",
+    "maker": "Virtuals Protocol",
+    "url": "https://app.virtuals.io",
+    "interface": "cli",
+    "venues": [
+      "solana",
+      "base",
+      "ethereum",
+      "hyperliquid"
+    ],
+    "access": "Command-line kit (@virtuals-protocol/acp-cli) that previews and places trades; it has no research chat (run by hand 2026-11-19)",
+    "blocker": "Needs an agent, an approved signer and a funded wallet.",
+    "untraded": null,
+    "cost": null,
+    "driver": "claude-opus-5-5",
+    "setup": "Create an agent, approve a signer, fund its wallet",
+    "guard": null
+  },
+  {
+    "slug": "wayfinder",
+    "name": "Wayfinder",
+    "maker": "Wayfinder",
+    "url": "https://wayfinder.ai",
+    "interface": "web",
+    "venues": [
+      "base",
+      "ethereum",
+      "arbitrum",
+      "solana",
+      "hyperliquid"
+    ],
+    "access": "The agent server behind its web app, signed in by wallet (verified by running it, 2026-11-19)",
+    "blocker": "Trades need funds in the test wallet.",
+    "untraded": null,
+    "cost": "Free tier",
+    "driver": null,
+    "setup": "Sign-in; SOL in its wallet for gas",
+    "guard": "It asks before executing"
+  }
+]

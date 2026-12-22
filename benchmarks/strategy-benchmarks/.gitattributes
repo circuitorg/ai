@@ -1,0 +1,10 @@
+# Mark generated data, raw JSONL logs, and docs so GitHub detects TypeScript as primary language
+*.html linguist-vendored
+*.jsonl linguist-vendored
+*.json linguist-vendored
+*.csv linguist-vendored
+*.sha256 linguist-vendored
+strategies/**/equity.jsonl linguist-generated=true
+baselines/** linguist-vendored
+live-tracks/** linguist-vendored
+venues/** linguist-vendored

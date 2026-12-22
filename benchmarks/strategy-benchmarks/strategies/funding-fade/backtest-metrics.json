@@ -1,0 +1,36 @@
+{
+  "schema": "circuit-strategy-benchmark/v1",
+  "slug": "funding-fade",
+  "name": "Crowded Funding Carry (Hyperliquid)",
+  "archetype": "Perp Funding Mean Reversion",
+  "venue": "Hyperliquid",
+  "report_url": "https://circuit.org/agents/funding-fade/report",
+  "agent_id": "324425e8-d88a-4b98-ac43-c9d391e8e9f3",
+  "window_start": "2026-09-10T00:00:00.000Z",
+  "window_end": "2026-12-14T00:00:00.000Z",
+  "window_days": 95,
+  "deposit_usd": 1000,
+  "end_equity_usd": 1069.89,
+  "net_return_pct": 6.99,
+  "annualized_cagr_pct": null,
+  "max_drawdown_pct": 2.5,
+  "curve_max_drawdown_pct": 2.41,
+  "sharpe": 3.1,
+  "win_rate_pct": 80,
+  "trades_count": 10,
+  "baseline_name": "USDC Cash Baseline (95d)",
+  "baseline_return_pct": 1.04,
+  "baseline_max_drawdown_pct": 0.0,
+  "decomposition": {
+    "gross_price_or_yield_usd": 64.9737,
+    "funding_or_borrow_usd": 5.8312,
+    "fees_usd": 0.91,
+    "slippage_and_other_costs_usd": 0.0,
+    "net_pnl_usd": 69.8949,
+    "convention_note": "Circuit native simulator reports fundingUsd=-5.8312 using cost-positive sign; converted here to income-positive (+$5.8312). Crossing slippage (1 bp) is embedded in fill prices."
+  },
+  "provenance": {
+    "source_kind": "circuit-native-backtest",
+    "verified_ledger_id": "20261215T151901Z-legacy-reports-and-renames-legacy-backtest-suite-funding-fade-95d-p-2aa487"
+  }
+}

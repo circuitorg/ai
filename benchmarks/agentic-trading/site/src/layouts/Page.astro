@@ -1,0 +1,100 @@
+---
+import { OPERATOR, SITE } from "../../../config";
+import "../styles.css";
+
+// A page may give its own title, summary, path and structured data; the leaderboard uses the defaults.
+// `lean` sets how far the page leans in the one design: main pages to the catalogue, the method to the working
+// paper, articles to the reader.
+type Props = { title?: string; description?: string; path?: string; jsonLd?: object[]; lean?: "main" | "formal" | "article"; noindex?: boolean };
+const { title, description = "Benchmarking the leading agentic trading platforms", path = "/", jsonLd = [], lean = "main", noindex = false } = Astro.props;
+// The nav link of the section this page is in.
+const section = path === "/" ? "/" : `/${path.split("/")[1]}`;
+const NAV = [["/", "Leaderboard"], ["/platforms", "Platforms"], ["/benchmarks", "Benchmarks"], ["/methodology", "Methodology"], ["/articles", "Articles"], ["/news", "Industry News"]];
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>{title ? `${title} · ${SITE.name}` : SITE.name}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={new URL(path, SITE.origin).href} />
+    {!noindex && <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · Industry News`} href="/news/rss.xml" />}
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={lean === "article" || lean === "formal" ? "article" : "website"} />
+    <meta property="og:title" content={title ? `${title} · ${SITE.name}` : SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={new URL(path, SITE.origin).href} />
+    {jsonLd.map((data) => <script type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", ...data })} />)}
+    <link rel="preload" href="/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/ibm-plex-mono-400-latin.woff2" as="font" type="font/woff2" crossorigin />
+    {(lean === "formal" || path === "/benchmarks") && <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />}
+  </head>
+  <body class={`lean-${lean}`}>
+    <nav class="site">
+      <div class="nav-brand">
+        <a class="wordmark" href="/">Agentic Trading</a>
+        <span class="nav-steward">Published by {OPERATOR.name} · <a class="nav-circuit" href={OPERATOR.circuitUrl}>Explore Circuit</a></span>
+      </div>
+      {NAV.map(([href, name]) => <a href={href} aria-current={href === section ? "page" : undefined}>{name}</a>)}
+    </nav>
+    <main><slot /></main>
+    <footer class="band">
+      <div class="band-inner">
+        <div class="footer-brand">
+          <span class="wordmark">Agentic Trading</span>
+          <span class="footer-steward">Published by {OPERATOR.name} · <a href={OPERATOR.circuitUrl}>Explore Circuit</a></span>
+        </div>
+        <span class="footer-links">
+          <a class="disclosure-link" href={OPERATOR.circuitUrl}>Circuit</a>
+          <a class="disclosure-link" href={OPERATOR.docsUrl}>Docs</a>
+          <a class="disclosure-link" href={OPERATOR.aiRepoUrl}>circuitorg/ai</a>
+          <a class="disclosure-link" href="/changelog">Changelog</a>
+          <a class="disclosure-link" href="/disclosure">Disclosure</a>
+        </span>
+      </div>
+    </footer>
+    <script is:inline>
+      // Click a column heading to sort its table; cells carry the raw value in data-v. The first click
+      // puts the best on top: the smallest where lower is better, the largest where higher is. Each
+      // platform is its own body (its row and what opens under it), so the bodies are what move.
+      document.addEventListener("click", (event) => {
+        const th = event.target.closest("table[data-sortable] > thead th");
+        if (!th) return;
+        const table = th.closest("table");
+        const column = [...th.parentNode.children].indexOf(th);
+        if (th.parentNode.classList.contains("over")) return;
+        const down = th.dataset.down === undefined ? th.dataset.better !== "higher" : th.dataset.down !== "1";
+        for (const other of th.parentNode.children) {
+          if (other === th) continue;
+          delete other.dataset.down;
+          other.removeAttribute("aria-sort");
+        }
+        th.dataset.down = down ? "1" : "0";
+        th.setAttribute("aria-sort", down ? "ascending" : "descending");
+        const key = (body) => body.rows[0].children[column].dataset.v ?? body.rows[0].children[column].textContent.trim();
+        [...table.tBodies]
+          .sort((a, b) => {
+            const [x, y] = [key(a), key(b)];
+            const numeric = x !== "" && y !== "" && !isNaN(x) && !isNaN(y);
+            const order = x === "" ? 1 : y === "" ? -1 : numeric ? x - y : x.localeCompare(y);
+            return x === "" || y === "" ? order : down ? order : -order;
+          })
+          .forEach((body) => table.appendChild(body));
+      });
+      // Click a platform's row to open every trade and question behind its figures.
+      document.addEventListener("click", (event) => {
+        const row = event.target.closest("tr.platform");
+        if (!row) return;
+        const detail = row.nextElementSibling;
+        detail.hidden = !detail.hidden;
+        row.querySelector("button").setAttribute("aria-expanded", String(!detail.hidden));
+        row.classList.toggle("open", !detail.hidden);
+        // Closing a long list from its pinned row would leave the reader far down the page.
+        if (detail.hidden) row.scrollIntoView({ block: "nearest" });
+      });
+    </script>
+  </body>
+</html>

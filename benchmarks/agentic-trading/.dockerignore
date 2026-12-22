@@ -1,0 +1,16 @@
+.git
+node_modules
+site/node_modules
+site/dist
+site/public/data
+.astro
+.tools
+.wrangler
+agentic-trading-held-out
+.env
+.env.*
+!.env.example
+**/secrets.json
+**/*.key
+**/treasury-solana.json
+**/inbox.json

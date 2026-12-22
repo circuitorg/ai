@@ -1,0 +1,23 @@
+{
+  "schema": "circuit-execution-slippage/v1",
+  "as_of_utc": "2026-12-21T00:00:00Z",
+  "source_ref": "Convex Trend independent audit (6-year Binance proxy 2021-01-01 to 2026-12-09 & 595d Lighter hourly archive)",
+  "one_way_slippage_sweep_6y_no_halt": [
+    { "one_way_slippage_bps": 0, "btc_agent_return_pct": 168.0, "crypto_majors_return_pct": 1017.0 },
+    { "one_way_slippage_bps": 2, "btc_agent_return_pct": 160.0, "crypto_majors_return_pct": 946.0 },
+    { "one_way_slippage_bps": 5, "btc_agent_return_pct": 149.0, "crypto_majors_return_pct": 844.0 },
+    { "one_way_slippage_bps": 10, "btc_agent_return_pct": 132.0, "crypto_majors_return_pct": 713.0 },
+    { "one_way_slippage_bps": 20, "btc_agent_return_pct": 100.0, "crypto_majors_return_pct": 489.0 }
+  ],
+  "fee_comparison_595d_btc_archive": {
+    "lighter_0bps_return_pct": 29.65,
+    "counterfactual_4_5bps_taker_return_pct": 27.14,
+    "fee_drag_pct_pts": 2.51,
+    "fees_paid_at_4_5bps_per_1k_usd": 19.95
+  },
+  "breakeven_one_way_cost_bps_no_halt": {
+    "btc_agent": 67.4,
+    "crypto_majors": 72.7
+  },
+  "depth_warning": "No historical L2 order-book depth archive exists for RWA perps; using quote volume as proxy, Sunday NVDA orders above ~$7,033 account equity exceed 10% of the 01:00 UTC bar volume."
+}

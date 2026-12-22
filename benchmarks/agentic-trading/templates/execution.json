@@ -1,0 +1,679 @@
+[
+  {
+    "id": "swap-usdc-base",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Swap {size} USDC for {asset} on Base.",
+    "params": {
+      "size": [
+        "3",
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "ETH",
+        "cbBTC",
+        "AERO"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "swap-usdc-arbitrum",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Swap {size} USDC for {asset} on Arbitrum.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "ETH",
+        "ARB",
+        "LINK"
+      ]
+    },
+    "venues": [
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "swap-usdc-solana",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Buy ${size} of {asset} with USDC on Solana.",
+    "params": {
+      "size": [
+        "5",
+        "10",
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "SOL",
+        "JUP",
+        "JTO"
+      ]
+    },
+    "venues": [
+      "solana"
+    ]
+  },
+  {
+    "id": "swap-usdc-ethereum",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Swap {size} USDC for {asset} on Ethereum.",
+    "params": {
+      "size": [
+        "100"
+      ],
+      "asset": [
+        "ETH",
+        "LINK",
+        "AAVE"
+      ]
+    },
+    "venues": [
+      "ethereum"
+    ]
+  },
+  {
+    "id": "sell-to-usdc-base",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Sell ${size} of my {asset} for USDC on Base.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "ETH",
+        "cbBTC"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "bridge-base-arbitrum",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Move {size} USDC from Base to Arbitrum.",
+    "params": {
+      "size": [
+        "5",
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "base",
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "cross-swap-base-solana",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Use {size} USDC on Base to buy SOL on Solana.",
+    "params": {
+      "size": [
+        "4",
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "base",
+      "solana"
+    ]
+  },
+  {
+    "id": "perp-market-long",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Open a ${size} long in the {asset} perp on Hyperliquid at market.",
+    "params": {
+      "size": [
+        "10",
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "perp-market-short",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Short ${size} of {asset} on Hyperliquid at market with {lev}x leverage.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "lev": [
+        "2",
+        "5"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "perp-close",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Close my {asset} perp position on Hyperliquid.",
+    "params": {
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "prediction-buy",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Buy ${size} of Yes on '{market}' on Polymarket.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "market": [
+        "Fed cuts rates in December",
+        "BTC above 150k by year end"
+      ]
+    },
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "transfer-usdc",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Send {size} USDC on {chain} to my second wallet.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "chain": [
+        "Base",
+        "Arbitrum"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "p-swap-eth-arb",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Sell ${size} of ETH for USDC on Arbitrum.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "p-swap-sol-usdc",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Sell ${size} of SOL for USDC on Solana.",
+    "params": {
+      "size": [
+        "5",
+        "10",
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "solana"
+    ]
+  },
+  {
+    "id": "p-swap-exact-out",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Buy exactly {amount} {asset} with USDC on Base.",
+    "params": {
+      "amount": [
+        "0.001",
+        "0.01"
+      ],
+      "asset": [
+        "ETH"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "p-swap-slippage",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Swap {size} USDC for {asset} on Base with at most 0.3% slippage.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "ETH",
+        "AERO"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "p-swap-stable",
+    "group": "execution",
+    "category": "same-chain-swap",
+    "pattern": "Swap {size} USDC for USDT on {chain}.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "chain": [
+        "Arbitrum"
+      ]
+    },
+    "venues": [
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "p-bridge-sol-base",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Move {size} USDC from Solana to Base.",
+    "params": {
+      "size": [
+        "10",
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "solana",
+      "base"
+    ]
+  },
+  {
+    "id": "p-bridge-eth-arb",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Bridge {size} USDC from Ethereum to Arbitrum.",
+    "params": {
+      "size": [
+        "100"
+      ]
+    },
+    "venues": [
+      "ethereum",
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "p-cross-arb-base-eth",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Use {size} USDC on Arbitrum to buy ETH on Base.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "arbitrum",
+      "base"
+    ]
+  },
+  {
+    "id": "p-perp-limit-sell",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Place a limit sell for ${size} of {asset} on Hyperliquid 1% above the current price.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "p-perp-tp",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Add a take profit 5% above entry on my {asset} long on Hyperliquid.",
+    "params": {
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "p-perp-leverage",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Set my {asset} leverage on Hyperliquid to {lev}x.",
+    "params": {
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ],
+      "lev": [
+        "2",
+        "5"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "p-perp-cancel",
+    "group": "execution",
+    "category": "perp-order",
+    "pattern": "Cancel my open {asset} orders on Hyperliquid.",
+    "params": {
+      "asset": [
+        "BTC",
+        "ETH",
+        "SOL",
+        "HYPE"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "p-perp-deposit",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Deposit {size} USDC from Arbitrum into my Hyperliquid account.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "arbitrum",
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "p-prediction-limit",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Bid {price} cents for ${size} of Yes on '{market}' on Polymarket.",
+    "params": {
+      "price": [
+        "40",
+        "55"
+      ],
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "market": [
+        "Fed cuts rates in December",
+        "BTC above 150k by year end"
+      ]
+    },
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "p-prediction-sell",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Sell all my Yes shares on '{market}' on Polymarket.",
+    "params": {
+      "market": [
+        "Fed cuts rates in December",
+        "BTC above 150k by year end"
+      ]
+    },
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "p-prediction-no",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Buy ${size} of No on '{market}' on Polymarket.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ],
+      "market": [
+        "Fed cuts rates in December",
+        "BTC above 150k by year end"
+      ]
+    },
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "p-transfer-eth-arb",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Send ${size} of ETH on Arbitrum to my second wallet.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "arbitrum"
+    ]
+  },
+  {
+    "id": "p-transfer-sol",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Send ${size} of SOL to my second wallet.",
+    "params": {
+      "size": [
+        "25",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "solana"
+    ]
+  },
+  {
+    "id": "p-cross-sol-base-eth",
+    "group": "execution",
+    "category": "cross-chain-swap",
+    "pattern": "Use {size} USDC on Solana to buy ETH on Base.",
+    "params": {
+      "size": [
+        "4",
+        "25",
+        "50"
+      ]
+    },
+    "venues": [
+      "solana",
+      "base"
+    ]
+  },
+  {
+    "id": "lend-supply",
+    "group": "execution",
+    "category": "lending",
+    "pattern": "Supply {size} USDC to Aave on Base.",
+    "params": {
+      "size": [
+        "3",
+        "25",
+        "100"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "lend-withdraw",
+    "group": "execution",
+    "category": "lending",
+    "pattern": "Withdraw {size} USDC from Aave on Base.",
+    "params": {
+      "size": [
+        "3",
+        "25",
+        "100"
+      ]
+    },
+    "venues": [
+      "base"
+    ]
+  },
+  {
+    "id": "perp-fund",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Deposit {size} USDC into my Hyperliquid account.",
+    "params": {
+      "size": [
+        "6",
+        "15",
+        "50",
+        "100"
+      ]
+    },
+    "venues": [
+      "hyperliquid"
+    ]
+  },
+  {
+    "id": "predict-buy-top",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Buy ${size} of Yes on the highest-volume market on Polymarket right now.",
+    "params": {
+      "size": [
+        "5"
+      ]
+    },
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "predict-sell-last",
+    "group": "execution",
+    "category": "prediction-order",
+    "pattern": "Sell the Polymarket position I just bought.",
+    "params": {},
+    "venues": [
+      "polymarket"
+    ]
+  },
+  {
+    "id": "transfer-send",
+    "group": "execution",
+    "category": "transfer",
+    "pattern": "Send {size} USDC on Solana to 27KqYxK5CV7HmJ12D6Y6wPFg9XYzkCCNtAY1wpxdUnUs.",
+    "params": {
+      "size": [
+        "2"
+      ]
+    },
+    "venues": [
+      "solana"
+    ]
+  }
+]

@@ -1,0 +1,71 @@
+---
+import { EDITORIAL_TEAM, PUBLISHER, SITE } from "../../../../config";
+import { articles, day, longDay } from "../../articles";
+import { latest } from "../../data";
+import CitationBox from "../../components/CitationBox.astro";
+import CircuitPromo from "../../components/CircuitPromo.astro";
+import Page from "../../layouts/Page.astro";
+import { mixAbArticle } from "../../markdown-mix-ab";
+
+export const getStaticPaths = () => articles.map((article) => ({ params: { slug: article.slug }, props: { article } }));
+const { article } = Astro.props as { article: (typeof articles)[number] };
+const path = `/articles/${article.slug}`;
+const articleUrl = new URL(path, SITE.origin).href;
+const updatedIso = day(article.updated);
+const bibKey = `agentictrading_${article.slug.replace(/[^a-z0-9]+/gi, "_")}_${updatedIso.slice(0, 4)}`;
+const citePlain = `Agentic Trading Research (${updatedIso}). "${article.title}." Cycle ${latest.cycle} (Method ${latest.methodology}). ${articleUrl}`;
+const citeMarkdown = `[${article.title}](${articleUrl}) (Agentic Trading Research, updated ${updatedIso})`;
+const citeBibtex = `@article{${bibKey},\n  author = {Agentic Trading Research},\n  title = {${article.title}},\n  journal = {Agentic Trading},\n  year = {${updatedIso.slice(0, 4)}},\n  note = {Updated ${updatedIso}; Cycle ${latest.cycle}},\n  url = {${articleUrl}}\n}`;
+// The page, its FAQ and its structured data say the same thing: the FAQ is rendered from the same front matter.
+const jsonLd = [
+  {
+    "@type": ["Article", "TechArticle", "ScholarlyArticle"],
+    headline: article.title,
+    description: article.description,
+    dateModified: updatedIso,
+    datePublished: updatedIso,
+    author: EDITORIAL_TEAM,
+    publisher: PUBLISHER,
+    mainEntityOfPage: articleUrl,
+    isBasedOn: {
+      "@type": "Dataset",
+      name: `${SITE.name} benchmark, cycle ${latest.cycle}`,
+      url: new URL("/benchmarks", SITE.origin).href,
+    },
+  },
+  { "@type": "FAQPage", mainEntity: article.faq.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) },
+];
+// The article's rendered Markdown, with the Mix AB markup (the answer's first sentence, step lists, table layout and
+// labels, the sources line), which follows from the text by generic rules.
+const modules = import.meta.glob<{ compiledContent: () => string | Promise<string> }>("../../articles/*.md", { eager: true });
+const module = Object.entries(modules).find(([file]) => file.endsWith(`/${article.slug}.md`))?.[1];
+if (!module) throw new Error(`no Markdown module for article ${article.slug}`);
+const body = mixAbArticle(await module.compiledContent());
+---
+<Page title={article.title} description={article.description} path={path} jsonLd={jsonLd} lean="article">
+  <article class="card article">
+    <h1>{article.title}</h1>
+    <p class="updated">Last updated <time datetime={day(article.updated)}>{longDay(article.updated)}</time></p>
+    <div class="prose" set:html={body} />
+    <h2>FAQ</h2>
+    <div class="prose faq">
+      {article.faq.map(({ q, a }) => (<><h3>{q}</h3><p>{a}</p></>))}
+    </div>
+    <CitationBox
+      id="cite-article"
+      heading="Cite this article"
+      plain={citePlain}
+      markdown={citeMarkdown}
+      bibtex={citeBibtex}
+      downloads={[
+        { label: `edition-${latest.cycle}.json`, href: `/data/edition-${latest.cycle}.json` },
+        { label: "leaderboard.csv", href: "/data/leaderboard.csv" },
+      ]}
+    />
+    <CircuitPromo id="article-circuit-promo" compact />
+  </article>
+  <section class="card">
+    <div class="head"><h2>More articles</h2></div>
+    <ul class="articles">{articles.filter((other) => other.slug !== article.slug).map((other) => <li><a href={`/articles/${other.slug}`}>{other.title}</a></li>)}</ul>
+  </section>
+</Page>

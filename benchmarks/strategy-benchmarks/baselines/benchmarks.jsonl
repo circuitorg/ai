@@ -1,0 +1,7 @@
+{"id":"btc-hold-595d","name":"BTC Buy & Hold (595d)","window":"2025-04-23 to 2026-12-09","window_days":595,"return_pct":-46.31,"max_drawdown_pct":67.24,"source":"convex-trend-audit/native/btc_archive"}
+{"id":"btc-hold-348d","name":"BTC Buy & Hold (348d)","window":"2025-12-26 to 2026-12-09","window_days":348,"return_pct":-42.6,"max_drawdown_pct":52.33,"source":"convex-trend-reports-hub/equity-curves"}
+{"id":"btc-hold-6y","name":"BTC Buy & Hold (6y Binance Proxy)","window":"2021-01-01 to 2026-12-09","window_days":2169,"return_pct":73.9,"max_drawdown_pct":77.24,"source":"convex-trend-audit/extension/out-crypto"}
+{"id":"weeth-spot-365d","name":"Unhedged Spot weETH (365d)","window":"2025-12-16 to 2026-12-16","window_days":365,"return_pct":-52.32,"max_drawdown_pct":61.14,"source":"weeth-dollar-neutral-carry-report"}
+{"id":"weeth-1x-staking-365d","name":"Unlooped 1x weETH Staking (365d, ETH terms)","window":"2025-12-17 to 2026-12-16","window_days":365,"return_pct":2.41,"max_drawdown_pct":0.0,"source":"weeth-eth-loop-report"}
+{"id":"macro-ew-41d","name":"Equal-Weight 5-Market RWA Long (41d M2M)","window":"2026-11-01 to 2026-12-12","window_days":41,"return_pct":-10.31,"max_drawdown_pct":10.31,"source":"macro-trend-report"}
+{"id":"usdc-cash-95d","name":"USDC T-Bill Reference (~4.0% APR, 95d)","window":"2026-09-10 to 2026-12-14","window_days":95,"return_pct":1.04,"max_drawdown_pct":0.0,"source":"reference-cash-baseline"}

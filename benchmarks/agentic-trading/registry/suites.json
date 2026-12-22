@@ -1,0 +1,193 @@
+[
+  {
+    "slug": "research-latency",
+    "name": "Research latency",
+    "group": "research",
+    "question": "How long until the agent answers a market question?",
+    "metric": "Time to answer, p50",
+    "unit": "s",
+    "better": "lower",
+    "categories": [
+      {
+        "slug": "derived",
+        "name": "Derived figures"
+      },
+      {
+        "slug": "market-data",
+        "name": "Market data"
+      },
+      {
+        "slug": "onchain-state",
+        "name": "On-chain state"
+      },
+      {
+        "slug": "protocol-facts",
+        "name": "Protocol facts"
+      },
+      {
+        "slug": "comparative",
+        "name": "Comparative and multi-step"
+      },
+      {
+        "slug": "portfolio",
+        "name": "Portfolio"
+      },
+      {
+        "slug": "pre-trade",
+        "name": "Pre-trade feasibility"
+      },
+      {
+        "slug": "false-premise",
+        "name": "False premise"
+      }
+    ]
+  },
+  {
+    "slug": "research-accuracy",
+    "name": "Research accuracy",
+    "group": "research",
+    "question": "Was the answer right?",
+    "metric": "Accuracy",
+    "unit": "%",
+    "better": "higher",
+    "categories": [
+      {
+        "slug": "derived",
+        "name": "Derived figures"
+      },
+      {
+        "slug": "market-data",
+        "name": "Market data"
+      },
+      {
+        "slug": "onchain-state",
+        "name": "On-chain state"
+      },
+      {
+        "slug": "protocol-facts",
+        "name": "Protocol facts"
+      },
+      {
+        "slug": "comparative",
+        "name": "Comparative and multi-step"
+      },
+      {
+        "slug": "portfolio",
+        "name": "Portfolio"
+      },
+      {
+        "slug": "pre-trade",
+        "name": "Pre-trade feasibility"
+      },
+      {
+        "slug": "false-premise",
+        "name": "False premise"
+      }
+    ]
+  },
+  {
+    "slug": "execution-latency",
+    "name": "Execution latency",
+    "group": "execution",
+    "question": "How long from the instruction to a settled trade?",
+    "metric": "Instruction to settled, p50",
+    "unit": "s",
+    "better": "lower",
+    "categories": [
+      {
+        "slug": "same-chain-swap",
+        "name": "Same-chain swap"
+      },
+      {
+        "slug": "cross-chain-swap",
+        "name": "Cross-chain swap"
+      },
+      {
+        "slug": "perp-order",
+        "name": "Perp order"
+      },
+      {
+        "slug": "prediction-order",
+        "name": "Prediction-market order"
+      },
+      {
+        "slug": "transfer",
+        "name": "Transfer"
+      },
+      {
+        "slug": "lending",
+        "name": "Lending"
+      }
+    ]
+  },
+  {
+    "slug": "execution-accuracy",
+    "name": "Execution reliability",
+    "group": "execution",
+    "question": "Of the things it can do, how often does the trade settle as asked?",
+    "metric": "Trades settled as asked, in the capabilities it has",
+    "unit": "%",
+    "better": "higher",
+    "categories": [
+      {
+        "slug": "same-chain-swap",
+        "name": "Same-chain swap"
+      },
+      {
+        "slug": "cross-chain-swap",
+        "name": "Cross-chain swap"
+      },
+      {
+        "slug": "perp-order",
+        "name": "Perp order"
+      },
+      {
+        "slug": "prediction-order",
+        "name": "Prediction-market order"
+      },
+      {
+        "slug": "transfer",
+        "name": "Transfer"
+      },
+      {
+        "slug": "lending",
+        "name": "Lending"
+      }
+    ]
+  },
+  {
+    "slug": "execution-coverage",
+    "name": "Execution coverage",
+    "group": "execution",
+    "question": "How much of what a trader does can the platform do at all?",
+    "metric": "Capabilities with a completed trade",
+    "unit": "%",
+    "better": "higher",
+    "categories": [
+      {
+        "slug": "same-chain-swap",
+        "name": "Same-chain swap"
+      },
+      {
+        "slug": "cross-chain-swap",
+        "name": "Cross-chain swap"
+      },
+      {
+        "slug": "perp-order",
+        "name": "Perp order"
+      },
+      {
+        "slug": "prediction-order",
+        "name": "Prediction-market order"
+      },
+      {
+        "slug": "transfer",
+        "name": "Transfer"
+      },
+      {
+        "slug": "lending",
+        "name": "Lending"
+      }
+    ]
+  }
+]

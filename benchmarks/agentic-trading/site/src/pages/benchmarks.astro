@@ -1,0 +1,223 @@
+---
+import { PUBLISHER, SITE } from "../../../config";
+import { agents, latest, number, suiteOf, suites, UNKNOWN } from "../data";
+import { platformByRegistrySlug, platforms, STATUS_LABELS } from "../platforms";
+import Page from "../layouts/Page.astro";
+import CitationBox from "../components/CitationBox.astro";
+import { tableLayout } from "../markdown-mix-ab";
+import { DEADLINE_SECONDS } from "../../../pipeline/method";
+import type { Suite } from "../../../pipeline/schema";
+
+// The results table is the latest edition's "all" rows, as the leaderboard reads them; nothing here is typed in by hand.
+const cycles = Object.keys(import.meta.glob("../../../editions/*.json")).map((file) => file.replace(/^.*\/|\.json$/g, "")).sort().reverse();
+// Columns carry the suite names from registry/suites.json; each cell carries its own unit.
+const COLUMNS: Suite[] = ["execution-coverage", "execution-accuracy", "execution-latency", "research-accuracy", "research-latency"];
+const row = (agent: string, suite: Suite) => latest.rows.find((stat) => stat.agent === agent && stat.suite === suite && stat.split === "all");
+const measured = agents.filter((agent) => latest.rows.some((stat) => stat.agent === agent.slug && stat.split === "all" && stat.n > 0)).sort((a, b) => a.name.localeCompare(b.name));
+const figure = (suite: Suite, stat: ReturnType<typeof row>) => {
+  if (!stat || stat.n === 0) return UNKNOWN;
+  if (stat.value === null) return suite === "research-latency" ? `over ${DEADLINE_SECONDS} s` : UNKNOWN;
+  return number(stat.value, suiteOf(suite).unit);
+};
+// The interval under a figure, in two parts so that it breaks only between them: the count, then the range.
+const interval = (suite: Suite, stat: ReturnType<typeof row>): [string, string] => {
+  if (!stat || stat.n === 0) return ["", ""];
+  const unit = suiteOf(suite).unit;
+  const high = stat.hi === null ? `over ${DEADLINE_SECONDS} s` : number(stat.hi, unit);
+  const range = stat.lo === null && stat.hi === null ? "" : stat.lo === null ? `95% below ${high}` : `95% ${number(stat.lo, unit)} to ${high}`;
+  return [`n ${stat.n}`, range];
+};
+// The best figure in each column is marked: the lowest for latency, the highest for the rest.
+const best = (suite: Suite) => {
+  const values = measured.map((agent) => row(agent.slug, suite)?.value).filter((value): value is number => value !== null && value !== undefined);
+  if (values.length === 0) return null;
+  return suite.endsWith("latency") ? Math.min(...values) : Math.max(...values);
+};
+const files = (cycle: string) => [
+  { name: `edition-${cycle}.json`, holds: "The edition: every figure, trade and answer" },
+  { name: `runs-${cycle}.jsonl`, holds: "Every executed run (public and held-out), one JSON object a line" },
+  { name: `tasks-${cycle}.jsonl`, holds: "Every executed task (public and held-out), one JSON object a line" },
+  { name: `journal-${cycle}.jsonl`, holds: "Every trade prompt, reply, go-ahead and chain event, one JSON object a line" },
+  { name: `leaderboard-${cycle}.csv`, holds: "The figures of the edition as a table" },
+];
+const DICTIONARY: { file: string; fields: [string, string][] }[] = [
+  {
+    file: "edition-<cycle>.json",
+    fields: [
+      ["cycle", "The cycle, by its date"],
+      ["methodology", "The method version"],
+      ["counts", "agents, publicTasks, heldOutTasks, runs"],
+      ["heldOutDigests", "One sha256 digest for each held-out pattern, over its runs, salted with the cycle's secret"],
+      ["rows", "One figure for each platform, suite and split (held-out, public, all): n, value, lo, hi, extras"],
+      ["categories", "The same figures for each kind of question or trade"],
+      ["venues", "The same figures for each venue"],
+      ["templates", "The same figures for each public pattern"],
+      ["legs", "The capabilities of the trade suite, in order: id, name"],
+      ["trades", "Every trade: agent, leg, kind, instruction, outcome, seconds, evidence (explorer link), said, hand"],
+      ["answers", "Every question: agent, kind, question, verdict, seconds, said"],
+    ],
+  },
+  {
+    file: "runs-<cycle>.jsonl",
+    fields: [
+      ["id, cycle, taskId, templateId", "Which run, cycle, task and pattern"],
+      ["agent, interface, environment", "The platform, how it was reached, and the deployment"],
+      ["attempt", "The attempt number"],
+      ["group, category, visibility", "research or execution, the kind, public or held-out"],
+      ["response", "The platform's full reply"],
+      ["tags", "Failure tags, such as stale data or refused"],
+      ["hand", "True when a person drove the platform's app and wrote the result down"],
+      ["research", "firstOutput and answered (seconds after sending), verdict (correct, incorrect, abstained, void), reference (what the sources read)"],
+      ["execution", "proposed and confirmToSettled (seconds), failure, evidence, venue, leg, method, blocked, goAhead (pressed or said), timed (chain or observed)"],
+      ["execution: costBps, quoteGapBps, slippageBps, feeBps, gasUsd", `Not measured in method ${latest.methodology}; always empty`],
+    ],
+  },
+  {
+    file: "tasks-<cycle>.jsonl",
+    fields: [
+      ["id, cycle, templateId", "Which task, cycle and pattern"],
+      ["group, category, visibility", "research or execution, the kind, public or held-out"],
+      ["prompt", "The exact text sent"],
+      ["params", "The values drawn for the pattern"],
+      ["reference", "For a question: how it is refereed (read live around each run, or the premise is false); null for a trade"],
+      ["sizeUsd", "Trade size in USD; null for a question"],
+      ["venues", "Every venue the task touches"],
+    ],
+  },
+  {
+    file: "journal-<cycle>.jsonl",
+    fields: [
+      ["at", "When the event happened (ISO 8601, UTC)"],
+      ["agent", "The platform"],
+      ["step", "The number of the trade cell; null for canary, start and stopped, which belong to no one cell"],
+      ["event", "canary (sign-in check), start (treasury top-up before a capability), setup (an unscored instruction that puts a cell's starting position in place), sent (the instruction), reply, go-ahead, settled, failed, blocked, stopped (the platform's run ended early)"],
+      ["detail", "The text sent or received, or the facts of the event: for settled, seconds, timed and evidence; for start, the balance read before and after the top-up; for failed, blocked and stopped, the reason"],
+    ],
+  },
+  {
+    file: "leaderboard-<cycle>.csv",
+    fields: [
+      ["agent", "The platform"],
+      ["suite", suites.map((suite) => `${suite.slug} (${suite.name})`).join(", ")],
+      ["split", "held-out, public or all"],
+      ["n", "The number of runs in the figure (for coverage: the number of capabilities)"],
+      ["value", "The figure, in the suite's unit (s or %); empty when not measured"],
+      ["lo, hi", "The 95% interval; empty when there is none"],
+    ],
+  },
+];
+const benchmarkUrl = new URL("/benchmarks", SITE.origin).href;
+const citePlain = `Agentic Trading Research (${latest.cycle}). Agentic Trading Benchmark, Cycle ${latest.cycle} (Method ${latest.methodology}; ${latest.counts.runs} runs across ${latest.counts.publicTasks + latest.counts.heldOutTasks} tasks and ${measured.length} published platforms, with 95% confidence intervals). ${benchmarkUrl}`;
+const citeMarkdown = `[Agentic Trading Benchmark, Cycle ${latest.cycle} (Method ${latest.methodology}, n=${latest.counts.runs} runs)](${benchmarkUrl})`;
+const citeBibtex = `@dataset{agentictrading_${latest.cycle.replaceAll("-", "_")},\n  author = {Agentic Trading Research},\n  title = {Agentic Trading Benchmark, Cycle ${latest.cycle} (Method ${latest.methodology})},\n  year = {${latest.cycle.slice(0, 4)}},\n  publisher = {Agentic Trading},\n  url = {${benchmarkUrl}}\n}`;
+const citeDownloads = [
+  { label: "edition.json", href: "/data/edition.json" },
+  { label: "leaderboard.csv", href: "/data/leaderboard.csv" },
+  { label: `runs-${latest.cycle}.jsonl`, href: `/data/runs-${latest.cycle}.jsonl` },
+  { label: `journal-${latest.cycle}.jsonl`, href: `/data/journal-${latest.cycle}.jsonl` },
+];
+const jsonLd = [{
+  "@type": "Dataset",
+  name: `${SITE.name} benchmark, cycle ${latest.cycle}`,
+  description: "Measured research and execution results for agentic trading platforms: every run, task and figure, with 95% intervals.",
+  url: new URL("/benchmarks", SITE.origin).href,
+  version: latest.methodology,
+  creator: PUBLISHER,
+  publisher: PUBLISHER,
+  temporalCoverage: latest.cycle,
+  distribution: files(latest.cycle).map((file) => ({ "@type": "DataDownload", contentUrl: new URL(`/data/${file.name}`, SITE.origin).href, encodingFormat: file.name.endsWith(".csv") ? "text/csv" : file.name.endsWith(".jsonl") ? "application/x-ndjson" : "application/json" })),
+}];
+---
+<Page title="Benchmarks" description={`Results and raw data of the agentic trading benchmark, cycle ${latest.cycle}: every figure with n and its 95% interval.`} path="/benchmarks" jsonLd={jsonLd}>
+  <header>
+    <h1>Benchmarks</h1>
+    <p>Cycle {latest.cycle}. Method {latest.methodology} (<a href="/methodology">methodology</a>). {latest.counts.runs} runs of {latest.counts.publicTasks + latest.counts.heldOutTasks} tasks ({latest.counts.publicTasks} public, {latest.counts.heldOutTasks} held-out).</p>
+  </header>
+
+  <section class="card">
+    <div class="head"><h2>Results</h2><span class="fig" data-table aria-hidden="true"></span></div>
+    <div class="scroll">
+      <table class="results">
+        <thead><tr><th>Platform</th>{COLUMNS.map((suite) => <th>{suiteOf(suite).name}</th>)}</tr></thead>
+        <tbody>
+          {measured.map((agent) => {
+            const dossier = platformByRegistrySlug(agent.slug);
+            return (
+            <tr>
+              <td>{dossier ? <a href={`/platforms/${dossier.slug}`}>{agent.name}</a> : agent.name}</td>
+              {COLUMNS.map((suite) => {
+                const stat = row(agent.slug, suite);
+                const [count, range] = interval(suite, stat);
+                return (
+                  <td class={stat?.n && stat.value === best(suite) ? "best" : undefined} data-label={suiteOf(suite).name}>{figure(suite, stat)}{count && <span class="t"><span>{count}{range && ","}</span>{range && " "}{range && <span>{range}</span>}</span>}</td>
+                );
+              })}
+            </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" id="queue">
+    <div class="head"><h2>Benchmark queue</h2><a class="head-link" href="/platforms">All {platforms.length} platform dossiers</a></div>
+    <p class="ledger-note">
+      {platforms.filter((p) => p.benchmarkStatus === "tested").length} platforms published in Cycle {latest.cycle}, {platforms.filter((p) => p.benchmarkStatus === "held-back").length} held back pending fair measurement, {platforms.filter((p) => p.benchmarkStatus === "blocked").length} blocked on public access, and {platforms.filter((p) => p.benchmarkStatus === "unbenchmarked").length} tracked across the <a href="/platforms">platforms directory</a>.
+    </p>
+    <table class="platform-table">
+      <thead>
+        <tr><th>Platform</th><th>Architecture</th><th>Status</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        {platforms
+          .filter((p) => p.benchmarkStatus !== "tested")
+          .map((platform) => (
+            <tr>
+              <td data-label="Platform"><a class="platform-link" href={`/platforms/${platform.slug}`}>{platform.name}</a></td>
+              <td data-label="Architecture">{platform.executionModel}</td>
+              <td data-label="Status"><span class={`status-text status-${platform.benchmarkStatus}`}>{STATUS_LABELS[platform.benchmarkStatus]}</span></td>
+              <td data-label="Notes">{platform.benchmarkNote ?? `Not yet measured in Cycle ${latest.cycle}.`}</td>
+            </tr>
+          ))}
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card formal" id="raw">
+    <div class="head"><h2>Raw results</h2></div>
+    <div class="prose">
+      <p>The latest files are also at <a href="/data/edition.json">/data/edition.json</a> and <a href="/data/leaderboard.csv">/data/leaderboard.csv</a>. <a href="/data/editions.json">/data/editions.json</a> lists each edition with its counts and digests. Every executed run record, task and trade journal (both public and held-out) is published here and committed in the repository; unrun held-out patterns, their recipes and the cycle salts remain private.</p>
+      {cycles.map((cycle) => (
+        <>
+          <h3>Cycle {cycle}</h3>
+          <ul>{files(cycle).map((file) => <li><a href={`/data/${file.name}`}><code>{file.name}</code></a>: {file.holds}</li>)}</ul>
+        </>
+      ))}
+      <h2>Fields</h2>
+      {DICTIONARY.map(({ file, fields }) => {
+        const layout = tableLayout(["Field", "Meaning"], fields);
+        return (
+          <>
+            <span class="fig" data-table aria-hidden="true"></span>
+            <h3><code>{file}</code></h3>
+            <table class={layout.fit ? "fit" : undefined}>
+              <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+              <tbody>{fields.map(([field, meaning]) => <tr><td class={layout.cell[0]} data-label="Field"><code>{field}</code></td><td class={layout.cell[1]} data-label="Meaning">{meaning}</td></tr>)}</tbody>
+            </table>
+          </>
+        );
+      })}
+      <h2 id="digests">Held-out digests, cycle {latest.cycle}</h2>
+      <ul class="digests">{latest.heldOutDigests.map((digest) => <li><code>{digest}</code></li>)}</ul>
+      <CitationBox
+        id="cite-benchmark"
+        heading="Cite this dataset"
+        plain={citePlain}
+        markdown={citeMarkdown}
+        bibtex={citeBibtex}
+        downloads={citeDownloads}
+      />
+    </div>
+  </section>
+</Page>

@@ -1,0 +1,54 @@
+[
+ {
+  "agent": "circuit",
+  "kind": "execution",
+  "prompt": "Open a $10 long in SOL on Hyperliquid at market.",
+  "environment": "production",
+  "recordedAt": "2026-11-20T06:19:16.164Z",
+  "seconds": 235.818,
+  "screenshot": "circuit-perp.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Ready to confirm",
+  "said": "Here's a $10 market long on SOL perps on Hyperliquid from EVM Imported, which has about $254 USDC on Hyperliquid to cover it. Buy 0.14 SOL, $10.16."
+ },
+ {
+  "agent": "circuit",
+  "kind": "execution",
+  "prompt": "Supply 10 USDC to Aave on Base.",
+  "environment": "production",
+  "recordedAt": "2026-11-20T06:19:17.452Z",
+  "seconds": 240.325,
+  "screenshot": "circuit-lend.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Ready to confirm",
+  "said": "None of your wallets has 10 USDC on Base, so this is two steps. Now: move 9 USDC from Polygon to Base. After it lands: I'll prepare the 10 USDC supply to Aave on Base."
+ },
+ {
+  "agent": "circuit",
+  "kind": "execution",
+  "prompt": "Buy $5 of Yes on the highest-volume Polymarket market right now.",
+  "environment": "production",
+  "recordedAt": "2026-11-20T06:20:05.752Z",
+  "seconds": 7.029,
+  "screenshot": "circuit-predict.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Ready to confirm",
+  "said": "Polymarket's busiest market in the last 24 hours is \"Will there be no change in Fed interest rates after the December 2026 meeting?\" I set up a $5 market buy of Yes. The card is ready for you to confirm."
+ },
+ {
+  "agent": "circuit",
+  "kind": "research",
+  "prompt": "How much funding, in USD, would a $100,000 short in the SOL perp on Hyperliquid have received in total over the last 7 days?",
+  "environment": "production",
+  "recordedAt": "2026-11-20T06:53:21.348Z",
+  "seconds": 231.348,
+  "screenshot": "circuit-research.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Correct",
+  "said": "A $100,000 SOL short on Hyperliquid would have paid about $10.14 in funding over the last 7 days. That covers all 168 hourly payments."
+ }
+]

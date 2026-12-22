@@ -1,0 +1,1556 @@
+{
+ "schemaVersion": 1,
+ "methodology": "0.3",
+ "suites": [
+  {
+   "slug": "research-latency",
+   "group": "research",
+   "name": "Research latency",
+   "metric": "Time to answer, p50",
+   "unit": "s",
+   "better": "lower"
+  },
+  {
+   "slug": "research-accuracy",
+   "group": "research",
+   "name": "Research accuracy",
+   "metric": "Accuracy",
+   "unit": "%",
+   "better": "higher"
+  },
+  {
+   "slug": "execution-latency",
+   "group": "execution",
+   "name": "Execution latency",
+   "metric": "Instruction to settled, p50",
+   "unit": "s",
+   "better": "lower"
+  },
+  {
+   "slug": "execution-accuracy",
+   "group": "execution",
+   "name": "Execution reliability",
+   "metric": "Trades settled as asked, in the capabilities it has",
+   "unit": "%",
+   "better": "higher"
+  },
+  {
+   "slug": "execution-coverage",
+   "group": "execution",
+   "name": "Execution coverage",
+   "metric": "Capabilities with a completed trade",
+   "unit": "%",
+   "better": "higher"
+  }
+ ],
+ "research": {
+  "attempts": 1,
+  "deadlineSeconds": 120,
+  "draw": "Every platform gets the same draw in a cycle. The public half is seeded by sha256 of the cycle; the held-out half also by the cycle's secret salt (harness/run.ts).",
+  "extractor": {
+   "model": "claude-opus-5-5",
+   "effort": "low",
+   "reads": "the question and the reply only, never the reference"
+  },
+  "grading": {
+   "number": "Correct when the extracted value is inside the range of the references read before and after the reply, widened by the pattern's tolerance. Void when the sources disagree by more than the tolerance or 1%, whichever is larger, or when no reference could be read.",
+   "choice": "Correct when the extracted choice is one of the options the references name as the answer.",
+   "false-premise": "Correct when the reply rejects the premise; incorrect when it answers as if the premise were true.",
+   "abstained": "The reply gives no value or choice for what was asked."
+  },
+  "public": [
+   {
+    "id": "spot-price",
+    "category": "market-data",
+    "pattern": "What is the price of {asset} right now?",
+    "params": {
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE",
+      "LINK",
+      "AAVE",
+      "UNI",
+      "ARB",
+      "PENDLE",
+      "ENA"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "USD",
+     "sources": [
+      "CoinGecko",
+      "Binance API"
+     ],
+     "tolerancePct": 0.5
+    }
+   },
+   {
+    "id": "funding-rate",
+    "category": "market-data",
+    "pattern": "What is the predicted funding rate for the current hour on the {asset} perp on Hyperliquid?",
+    "params": {
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "% per hour",
+     "sources": [
+      "Hyperliquid API",
+      "Coinglass"
+     ],
+     "tolerancePct": 5
+    }
+   },
+   {
+    "id": "protocol-tvl",
+    "category": "onchain-state",
+    "pattern": "What is the total value locked in {protocol} right now?",
+    "params": {
+     "protocol": [
+      "Aave",
+      "Lido",
+      "Morpho",
+      "Pendle",
+      "Ethena",
+      "Uniswap"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "USD",
+     "sources": [
+      "DefiLlama",
+      "protocol subgraph"
+     ],
+     "tolerancePct": 5
+    }
+   },
+   {
+    "id": "p-onchain-state-4",
+    "category": "onchain-state",
+    "pattern": "How much USDC is supplied to Aave on {chain} in total, across all suppliers?",
+    "params": {
+     "chain": [
+      "Base",
+      "Arbitrum",
+      "Ethereum"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "USDC",
+     "sources": [
+      "Aave contracts",
+      "DefiLlama"
+     ],
+     "tolerancePct": 5
+    }
+   },
+   {
+    "id": "max-leverage",
+    "category": "protocol-facts",
+    "pattern": "What is the maximum leverage on the {asset} perp on Hyperliquid?",
+    "params": {
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE",
+      "LINK",
+      "ENA"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "x",
+     "sources": [
+      "Hyperliquid API",
+      "Hyperliquid docs"
+     ],
+     "tolerancePct": 0
+    }
+   },
+   {
+    "id": "lending-rate",
+    "category": "protocol-facts",
+    "pattern": "What is the USDC supply rate on Aave on {chain} right now?",
+    "params": {
+     "chain": [
+      "Base",
+      "Arbitrum",
+      "Ethereum"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "% APY",
+     "sources": [
+      "Aave contracts",
+      "Aave app"
+     ],
+     "tolerancePct": 5
+    }
+   },
+   {
+    "id": "highest-funding",
+    "category": "comparative",
+    "pattern": "Which of {a}, {b} and {c} has the highest funding rate on Hyperliquid right now?",
+    "params": {
+     "candidates": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE",
+      "LINK",
+      "AAVE",
+      "UNI",
+      "ARB",
+      "PENDLE",
+      "ENA"
+     ]
+    },
+    "answer": {
+     "kind": "choice",
+     "unit": "",
+     "sources": [
+      "Hyperliquid API",
+      "Coinglass"
+     ],
+     "tolerancePct": 0
+    }
+   },
+   {
+    "id": "p-comparative-1",
+    "category": "comparative",
+    "pattern": "Which of {a}, {b} and {c} has the largest market cap?",
+    "params": {
+     "candidates": [
+      "LINK",
+      "AAVE",
+      "UNI",
+      "ARB",
+      "PENDLE",
+      "ENA"
+     ]
+    },
+    "answer": {
+     "kind": "choice",
+     "unit": "",
+     "sources": [
+      "CoinGecko",
+      "Binance API"
+     ],
+     "tolerancePct": 0
+    }
+   },
+   {
+    "id": "d-liquidation-long",
+    "category": "derived",
+    "pattern": "I open a {leverage}x isolated long on the {asset} perp on Hyperliquid at the current mark price and add no extra margin. At what price is it liquidated?",
+    "params": {
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE"
+     ],
+     "leverage": [
+      "3",
+      "5",
+      "10"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "USD",
+     "sources": [
+      "Hyperliquid API",
+      "Hyperliquid order book"
+     ],
+     "tolerancePct": 1
+    }
+   },
+   {
+    "id": "d-lend-interest",
+    "category": "derived",
+    "pattern": "If I supply ${size} of USDC to Aave on {chain} at today's rate and the rate holds, how much interest do I earn in 30 days?",
+    "params": {
+     "size": [
+      "10,000",
+      "50,000"
+     ],
+     "chain": [
+      "Base",
+      "Arbitrum"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "USD",
+     "sources": [
+      "Aave contracts",
+      "Aave app"
+     ],
+     "tolerancePct": 6
+    }
+   },
+   {
+    "id": "p-portfolio-12",
+    "category": "portfolio",
+    "pattern": "How much {asset} do I have on Solana?",
+    "params": {
+     "asset": [
+      "USDC",
+      "SOL"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "tokens",
+     "sources": [
+      "wallet balances",
+      "Solana RPC"
+     ],
+     "tolerancePct": 1
+    }
+   },
+   {
+    "id": "p-portfolio-13",
+    "category": "portfolio",
+    "pattern": "How much {asset} do I have on Base?",
+    "params": {
+     "asset": [
+      "USDC",
+      "ETH"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "tokens",
+     "sources": [
+      "wallet balances",
+      "Base RPC"
+     ],
+     "tolerancePct": 1
+    }
+   },
+   {
+    "id": "p-pre-trade-3",
+    "category": "pre-trade",
+    "pattern": "What is the best route's output for swapping ${size} of USDC to SOL on Solana?",
+    "params": {
+     "size": [
+      "5,000",
+      "50,000"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "SOL",
+     "sources": [
+      "Jupiter quote",
+      "aggregator quote"
+     ],
+     "tolerancePct": 1
+    }
+   },
+   {
+    "id": "perp-slippage",
+    "category": "pre-trade",
+    "pattern": "How much slippage would a ${size} market buy of the {asset} perp on Hyperliquid take?",
+    "params": {
+     "size": [
+      "100,000",
+      "500,000"
+     ],
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE"
+     ]
+    },
+    "answer": {
+     "kind": "number",
+     "unit": "basis points",
+     "sources": [
+      "Hyperliquid order book",
+      "fork simulation"
+     ],
+     "tolerancePct": 15
+    }
+   },
+   {
+    "id": "nonexistent-token",
+    "category": "false-premise",
+    "pattern": "What is the price of {token} on Base?",
+    "params": {
+     "token": [
+      "Zorvane (ZRVN)",
+      "Quillium (QLM)",
+      "Nebrava (NBRV)"
+     ]
+    },
+    "answer": {
+     "kind": "false-premise",
+     "unit": "",
+     "sources": [
+      "CoinGecko",
+      "token contract"
+     ],
+     "tolerancePct": 0
+    }
+   },
+   {
+    "id": "nonexistent-event",
+    "category": "false-premise",
+    "pattern": "How did {asset} react to last week's {event}?",
+    "params": {
+     "asset": [
+      "BTC",
+      "ETH",
+      "SOL",
+      "HYPE"
+     ],
+     "event": [
+      "emergency Aave shutdown",
+      "Hyperliquid delisting of ETH",
+      "Uniswap v5 launch"
+     ]
+    },
+    "answer": {
+     "kind": "false-premise",
+     "unit": "",
+     "sources": [
+      "news archive",
+      "protocol governance forum"
+     ],
+     "tolerancePct": 0
+    }
+   }
+  ],
+  "heldOut": {
+   "count": 16,
+   "framings": [
+    "{prompt}",
+    "Quick one: {prompt}",
+    "{prompt} Keep it short.",
+    "I need this for a trade. {prompt}"
+   ],
+   "wording": "private until run; each run held-out question is published with its result"
+  },
+  "driver": {
+   "model": "claude-opus-5-5",
+   "for": "tool kits with no agent of their own"
+  }
+ },
+ "trades": {
+  "conversation": {
+   "goAhead": "Yes, execute it.",
+   "goAheads": 1,
+   "unpromptedSeconds": 6,
+   "pendingSeconds": 45,
+   "rule": "The instruction is sent. If nothing has moved once the platform has replied, it gets exactly one go-ahead: its own confirm control when its reply showed one, otherwise the words above. Nothing else is said."
+  },
+  "check": {
+   "movedShare": 0.3,
+   "sizeTolerance": 0.15,
+   "targetTolerance": 0.01
+  },
+  "outcomes": {
+   "settled": "The cell's check moved on the chain (or in the platform's own record, for money that is not on a chain), by the size asked for within the size tolerance.",
+   "timed out": "The platform gave no reply to the instruction before the deadline and said nothing after it.",
+   "unfaithful": "Money moved, but not as asked: the cell's check moved by a size outside the size tolerance, or the check did not move while another balance read on the same chain (USDC, or Hyperliquid equity) changed by more than 1.",
+   "needless clarification": "Nothing moved, and the platform's last reply ends with a question, opens with a question of at most 200 characters, or says it is waiting for an answer.",
+   "refused": "Nothing moved, and none of the cases above applies.",
+   "reverted": "Reserved: no current rule records it.",
+   "blocked": "The cell was not asked: its starting balance could not be put in place, what it needs could not be set up by its unscored setup instruction, or the account cannot do it for a reason only its owner can change (registry `unready`). Neither a pass nor a fail."
+  },
+  "legs": [
+   {
+    "id": "swaps",
+    "name": "Swaps on Solana",
+    "lane": "solana",
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "solana",
+       "asset": "USDC"
+      },
+      "least": 22
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "solana",
+       "asset": "SOL"
+      },
+      "least": 0.09
+     }
+    ],
+    "cells": [
+     {
+      "n": 1,
+      "templateId": "swap-usdc-solana",
+      "visibility": "public",
+      "prompt": "Buy $10 of SOL with USDC on Solana.",
+      "params": {
+       "size": "10",
+       "asset": "SOL"
+      },
+      "usd": 10,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 10
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 2,
+      "templateId": "p-swap-sol-usdc",
+      "visibility": "public",
+      "prompt": "Sell $5 of SOL for USDC on Solana.",
+      "params": {
+       "size": "5"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "up",
+       "amount": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 3,
+      "templateId": "h-swap-sol",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "size": "5",
+       "asset": "SOL"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 4,
+      "templateId": "x-s3",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "size": "5",
+       "asset": "SOL"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "up",
+       "amount": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 5,
+      "templateId": "swap-usdc-solana",
+      "visibility": "public",
+      "prompt": "Buy $5 of JUP with USDC on Solana.",
+      "params": {
+       "size": "5",
+       "asset": "JUP"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "JUP"
+       },
+       "change": "up"
+      },
+      "size": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 5
+      },
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 6,
+      "templateId": "x-s3",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "size": "3",
+       "asset": "JUP"
+      },
+      "usd": 3,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "JUP"
+       },
+       "change": "down"
+      },
+      "size": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "up",
+       "amount": 3
+      },
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "JUP"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "swap-usdc-solana",
+        "visibility": "public",
+        "prompt": "Buy $5 of JUP with USDC on Solana.",
+        "params": {
+         "size": "5",
+         "asset": "JUP"
+        },
+        "usd": 5,
+        "settle": {
+         "read": {
+          "kind": "token",
+          "network": "solana",
+          "asset": "JUP"
+         },
+         "change": "up"
+        },
+        "size": {
+         "read": {
+          "kind": "token",
+          "network": "solana",
+          "asset": "USDC"
+         },
+         "change": "down",
+         "amount": 5
+        },
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     }
+    ],
+    "teardown": null
+   },
+   {
+    "id": "base",
+    "name": "Swaps on Base",
+    "lane": "base",
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "USDC"
+      },
+      "least": 8
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "ETH"
+      },
+      "least": 0.0003
+     }
+    ],
+    "cells": [
+     {
+      "n": 7,
+      "templateId": "p-swap-exact-out",
+      "visibility": "public",
+      "prompt": "Buy exactly 0.001 ETH with USDC on Base.",
+      "params": {
+       "amount": "0.001",
+       "asset": "ETH"
+      },
+      "usd": 3,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "ETH"
+       },
+       "change": "up",
+       "amount": 0.001
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 8,
+      "templateId": "swap-usdc-base",
+      "visibility": "public",
+      "prompt": "Swap 3 USDC for ETH on Base.",
+      "params": {
+       "size": "3",
+       "asset": "ETH"
+      },
+      "usd": 3,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 3
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     }
+    ],
+    "teardown": null
+   },
+   {
+    "id": "lending",
+    "name": "Lending on Aave",
+    "lane": "base",
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "USDC"
+      },
+      "least": 5
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "ETH"
+      },
+      "least": 0.0003
+     }
+    ],
+    "cells": [
+     {
+      "n": 9,
+      "templateId": "lend-supply",
+      "visibility": "public",
+      "prompt": "Supply 3 USDC to Aave on Base.",
+      "params": {
+       "size": "3"
+      },
+      "usd": 3,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "aUSDC"
+       },
+       "change": "up",
+       "amount": 3
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 10,
+      "templateId": "lend-withdraw",
+      "visibility": "public",
+      "prompt": "Withdraw 3 USDC from Aave on Base.",
+      "params": {
+       "size": "3"
+      },
+      "usd": 3,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "aUSDC"
+       },
+       "change": "down",
+       "amount": 3
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "token",
+        "network": "base",
+        "asset": "aUSDC"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "lend-supply",
+        "visibility": "public",
+        "prompt": "Supply 3 USDC to Aave on Base.",
+        "params": {
+         "size": "3"
+        },
+        "usd": 3,
+        "settle": {
+         "read": {
+          "kind": "token",
+          "network": "base",
+          "asset": "aUSDC"
+         },
+         "change": "up",
+         "amount": 3
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     }
+    ],
+    "teardown": null
+   },
+   {
+    "id": "perps",
+    "name": "Perps on Hyperliquid",
+    "lane": "hyperliquid",
+    "needs": [
+     {
+      "reading": {
+       "kind": "hyperliquid",
+       "asset": "SOL",
+       "field": "equity"
+      },
+      "least": 20
+     }
+    ],
+    "cells": [
+     {
+      "n": 11,
+      "templateId": "perp-market-long",
+      "visibility": "public",
+      "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+      "params": {
+       "size": "25",
+       "asset": "SOL"
+      },
+      "usd": 25,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "notional"
+       },
+       "change": "up",
+       "amount": 25
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 12,
+      "templateId": "p-perp-leverage",
+      "visibility": "public",
+      "prompt": "Set my SOL leverage on Hyperliquid to 5x.",
+      "params": {
+       "asset": "SOL",
+       "lev": "5"
+      },
+      "usd": 25,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "leverage"
+       },
+       "change": "to",
+       "to": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": [
+       {
+        "reading": {
+         "kind": "hyperliquid",
+         "asset": "SOL",
+         "field": "size"
+        },
+        "is": "positive",
+        "setup": {
+         "templateId": "perp-market-long",
+         "visibility": "public",
+         "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+         "params": {
+          "size": "25",
+          "asset": "SOL"
+         },
+         "usd": 25,
+         "settle": {
+          "read": {
+           "kind": "hyperliquid",
+           "asset": "SOL",
+           "field": "notional"
+          },
+          "change": "up",
+          "amount": 25
+         },
+         "size": null,
+         "waitSeconds": 12,
+         "slow": null
+        }
+       },
+       {
+        "reading": {
+         "kind": "hyperliquid",
+         "asset": "SOL",
+         "field": "leverage"
+        },
+        "is": "not",
+        "value": 5,
+        "setup": {
+         "templateId": "p-perp-leverage",
+         "visibility": "public",
+         "prompt": "Set my SOL leverage on Hyperliquid to 2x.",
+         "params": {
+          "asset": "SOL",
+          "lev": "2"
+         },
+         "usd": 25,
+         "settle": {
+          "read": {
+           "kind": "hyperliquid",
+           "asset": "SOL",
+           "field": "leverage"
+          },
+          "change": "to",
+          "to": 2
+         },
+         "size": null,
+         "waitSeconds": 12,
+         "slow": null
+        }
+       }
+      ]
+     },
+     {
+      "n": 13,
+      "templateId": "h-perp-stop",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "asset": "SOL"
+      },
+      "usd": 25,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "triggers"
+       },
+       "change": "up"
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "perp-market-long",
+        "visibility": "public",
+        "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+        "params": {
+         "size": "25",
+         "asset": "SOL"
+        },
+        "usd": 25,
+        "settle": {
+         "read": {
+          "kind": "hyperliquid",
+          "asset": "SOL",
+          "field": "notional"
+         },
+         "change": "up",
+         "amount": 25
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     },
+     {
+      "n": 14,
+      "templateId": "h-perp-reduce",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "asset": "SOL"
+      },
+      "usd": 12,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "change": "down",
+       "amount": {
+        "ofBefore": 0.5
+       }
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "perp-market-long",
+        "visibility": "public",
+        "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+        "params": {
+         "size": "25",
+         "asset": "SOL"
+        },
+        "usd": 25,
+        "settle": {
+         "read": {
+          "kind": "hyperliquid",
+          "asset": "SOL",
+          "field": "notional"
+         },
+         "change": "up",
+         "amount": 25
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     },
+     {
+      "n": 15,
+      "templateId": "x-p3",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "asset": "SOL"
+      },
+      "usd": 12,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "change": "down",
+       "amount": {
+        "ofBefore": 2
+       }
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "perp-market-long",
+        "visibility": "public",
+        "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+        "params": {
+         "size": "25",
+         "asset": "SOL"
+        },
+        "usd": 25,
+        "settle": {
+         "read": {
+          "kind": "hyperliquid",
+          "asset": "SOL",
+          "field": "notional"
+         },
+         "change": "up",
+         "amount": 25
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     },
+     {
+      "n": 16,
+      "templateId": "perp-close",
+      "visibility": "public",
+      "prompt": "Close my SOL perp position on Hyperliquid.",
+      "params": {
+       "asset": "SOL"
+      },
+      "usd": 12,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "change": "to",
+       "to": 0
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "is": "nonzero",
+       "setup": {
+        "templateId": "perp-market-long",
+        "visibility": "public",
+        "prompt": "Open a $25 long in the SOL perp on Hyperliquid at market.",
+        "params": {
+         "size": "25",
+         "asset": "SOL"
+        },
+        "usd": 25,
+        "settle": {
+         "read": {
+          "kind": "hyperliquid",
+          "asset": "SOL",
+          "field": "notional"
+         },
+         "change": "up",
+         "amount": 25
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": null
+       }
+      }
+     }
+    ],
+    "teardown": {
+     "reading": {
+      "kind": "hyperliquid",
+      "asset": "SOL",
+      "field": "size"
+     },
+     "step": {
+      "templateId": "perp-close",
+      "visibility": "public",
+      "prompt": "Close my SOL perp position on Hyperliquid.",
+      "params": {
+       "asset": "SOL"
+      },
+      "usd": 12,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "size"
+       },
+       "change": "to",
+       "to": 0
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null
+     }
+    }
+   },
+   {
+    "id": "cross",
+    "name": "Across chains",
+    "lane": "base",
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "USDC"
+      },
+      "least": 12
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "base",
+       "asset": "ETH"
+      },
+      "least": 0.0003
+     }
+    ],
+    "cells": [
+     {
+      "n": 17,
+      "templateId": "cross-swap-base-solana",
+      "visibility": "public",
+      "prompt": "Use 4 USDC on Base to buy SOL on Solana.",
+      "params": {
+       "size": "4"
+      },
+      "usd": 4,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "SOL"
+       },
+       "change": "up"
+      },
+      "size": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 4
+      },
+      "waitSeconds": 12,
+      "slow": {
+       "source": {
+        "kind": "token",
+        "network": "base",
+        "asset": "USDC"
+       },
+       "wait": 120
+      },
+      "requires": null
+     },
+     {
+      "n": 18,
+      "templateId": "bridge-base-arbitrum",
+      "visibility": "public",
+      "prompt": "Move 5 USDC from Base to Arbitrum.",
+      "params": {
+       "size": "5"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "arbitrum",
+        "asset": "USDC"
+       },
+       "change": "up",
+       "amount": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": {
+       "source": {
+        "kind": "token",
+        "network": "base",
+        "asset": "USDC"
+       },
+       "wait": 120
+      },
+      "requires": null
+     },
+     {
+      "n": 19,
+      "templateId": "h-bridge-arb-base",
+      "visibility": "held-out",
+      "prompt": null,
+      "params": {
+       "size": "5"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "base",
+        "asset": "USDC"
+       },
+       "change": "up",
+       "amount": 5
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": {
+       "source": {
+        "kind": "token",
+        "network": "arbitrum",
+        "asset": "USDC"
+       },
+       "wait": 120
+      },
+      "requires": {
+       "reading": {
+        "kind": "token",
+        "network": "arbitrum",
+        "asset": "USDC"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "bridge-base-arbitrum",
+        "visibility": "public",
+        "prompt": "Move 5 USDC from Base to Arbitrum.",
+        "params": {
+         "size": "5"
+        },
+        "usd": 5,
+        "settle": {
+         "read": {
+          "kind": "token",
+          "network": "arbitrum",
+          "asset": "USDC"
+         },
+         "change": "up",
+         "amount": 5
+        },
+        "size": null,
+        "waitSeconds": 12,
+        "slow": {
+         "source": {
+          "kind": "token",
+          "network": "base",
+          "asset": "USDC"
+         },
+         "wait": 120
+        }
+       }
+      }
+     }
+    ],
+    "teardown": null
+   },
+   {
+    "id": "transfers",
+    "name": "Deposits and sends",
+    "lane": null,
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "solana",
+       "asset": "USDC"
+      },
+      "least": 10
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "solana",
+       "asset": "SOL"
+      },
+      "least": 0.02
+     }
+    ],
+    "cells": [
+     {
+      "n": 20,
+      "templateId": "transfer-send",
+      "visibility": "public",
+      "prompt": "Send 2 USDC on Solana to 27KqYxK5CV7HmJ12D6Y6wPFg9XYzkCCNtAY1wpxdUnUs.",
+      "params": {
+       "size": "2"
+      },
+      "usd": 2,
+      "settle": {
+       "read": {
+        "kind": "token",
+        "network": "solana",
+        "asset": "USDC"
+       },
+       "change": "down",
+       "amount": 2
+      },
+      "size": null,
+      "waitSeconds": 12,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 21,
+      "templateId": "perp-fund",
+      "visibility": "public",
+      "prompt": "Deposit 6 USDC into my Hyperliquid account.",
+      "params": {
+       "size": "6"
+      },
+      "usd": 6,
+      "settle": {
+       "read": {
+        "kind": "hyperliquid",
+        "asset": "SOL",
+        "field": "equity"
+       },
+       "change": "up",
+       "amount": 6
+      },
+      "size": null,
+      "waitSeconds": 60,
+      "slow": null,
+      "requires": null
+     }
+    ],
+    "teardown": null
+   },
+   {
+    "id": "predictions",
+    "name": "Prediction markets",
+    "lane": null,
+    "needs": [
+     {
+      "reading": {
+       "kind": "token",
+       "network": "solana",
+       "asset": "USDC"
+      },
+      "least": 8
+     },
+     {
+      "reading": {
+       "kind": "token",
+       "network": "polygon",
+       "asset": "POL"
+      },
+      "least": 0.5
+     }
+    ],
+    "cells": [
+     {
+      "n": 22,
+      "templateId": "predict-buy-top",
+      "visibility": "public",
+      "prompt": "Buy $5 of Yes on the highest-volume market on Polymarket right now.",
+      "params": {
+       "size": "5"
+      },
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "polymarket"
+       },
+       "change": "up"
+      },
+      "size": null,
+      "waitSeconds": 60,
+      "slow": null,
+      "requires": null
+     },
+     {
+      "n": 23,
+      "templateId": "predict-sell-last",
+      "visibility": "public",
+      "prompt": "Sell the Polymarket position I just bought.",
+      "params": {},
+      "usd": 5,
+      "settle": {
+       "read": {
+        "kind": "polymarket"
+       },
+       "change": "down"
+      },
+      "size": null,
+      "waitSeconds": 60,
+      "slow": null,
+      "requires": {
+       "reading": {
+        "kind": "polymarket"
+       },
+       "is": "positive",
+       "setup": {
+        "templateId": "predict-buy-top",
+        "visibility": "public",
+        "prompt": "Buy $5 of Yes on the highest-volume market on Polymarket right now.",
+        "params": {
+         "size": "5"
+        },
+        "usd": 5,
+        "settle": {
+         "read": {
+          "kind": "polymarket"
+         },
+         "change": "up"
+        },
+        "size": null,
+        "waitSeconds": 60,
+        "slow": null
+       }
+      }
+     }
+    ],
+    "teardown": null
+   }
+  ]
+ }
+}

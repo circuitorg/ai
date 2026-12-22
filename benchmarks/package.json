@@ -1,0 +1,11 @@
+{
+  "name": "@circuitorg/benchmarks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified open-source benchmarks for Circuit: execution & research speed, strategy accounting truth, and financial AI agent safety evals.",
+  "scripts": {
+    "verify": "bun run --cwd strategy-benchmarks verify && bun run --cwd financial-agent-evals verify && bun run --cwd agentic-trading validate && bun run --cwd agentic-trading verify",
+    "verify:offline": "bun run --cwd strategy-benchmarks verify && bun run --cwd financial-agent-evals verify"
+  }
+}

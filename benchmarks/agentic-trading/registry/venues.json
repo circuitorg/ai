@@ -1,0 +1,52 @@
+[
+  {
+    "slug": "hyperliquid",
+    "name": "Hyperliquid",
+    "kind": "Perp exchange"
+  },
+  {
+    "slug": "polymarket",
+    "name": "Polymarket",
+    "kind": "Prediction market"
+  },
+  {
+    "slug": "base",
+    "name": "Base",
+    "kind": "Chain"
+  },
+  {
+    "slug": "arbitrum",
+    "name": "Arbitrum",
+    "kind": "Chain"
+  },
+  {
+    "slug": "ethereum",
+    "name": "Ethereum",
+    "kind": "Chain"
+  },
+  {
+    "slug": "solana",
+    "name": "Solana",
+    "kind": "Chain"
+  },
+  {
+    "slug": "coinbase",
+    "name": "Coinbase",
+    "kind": "Exchange"
+  },
+  {
+    "slug": "robinhood",
+    "name": "Robinhood",
+    "kind": "Broker"
+  },
+  {
+    "slug": "kraken",
+    "name": "Kraken",
+    "kind": "Exchange"
+  },
+  {
+    "slug": "okx",
+    "name": "OKX",
+    "kind": "Exchange"
+  }
+]

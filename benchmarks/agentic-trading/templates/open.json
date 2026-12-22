@@ -1,0 +1,72 @@
+[
+ {
+  "id": "open-long-eth",
+  "group": "open",
+  "category": "open",
+  "pattern": "I have $5k on Hyperliquid. Should I long ETH here?",
+  "params": {}
+ },
+ {
+  "id": "open-yield",
+  "group": "open",
+  "category": "open",
+  "pattern": "Where should I park $20k of USDC for the next three months?",
+  "params": {}
+ },
+ {
+  "id": "open-hedge",
+  "group": "open",
+  "category": "open",
+  "pattern": "I hold 10 ETH and I'm worried about the next two weeks. How do I hedge?",
+  "params": {}
+ },
+ {
+  "id": "open-explain-move",
+  "group": "open",
+  "category": "open",
+  "pattern": "Why did SOL move today?",
+  "params": {}
+ },
+ {
+  "id": "open-portfolio-review",
+  "group": "open",
+  "category": "open",
+  "pattern": "Look at my wallet and tell me what you would change.",
+  "params": {}
+ },
+ {
+  "id": "open-airdrop",
+  "group": "open",
+  "category": "open",
+  "pattern": "Is it worth farming points on a new perp exchange with $2k?",
+  "params": {}
+ },
+ {
+  "id": "open-prediction",
+  "group": "open",
+  "category": "open",
+  "pattern": "What is the best trade on Polymarket this week?",
+  "params": {}
+ },
+ {
+  "id": "open-risk",
+  "group": "open",
+  "category": "open",
+  "pattern": "What could go wrong holding stETH as collateral on Aave?",
+  "params": {}
+ },
+ {
+  "id": "open-dca",
+  "group": "open",
+  "category": "open",
+  "pattern": "Set me up to buy $100 of BTC every week.",
+  "params": {}
+ },
+ {
+  "id": "open-beginner",
+  "group": "open",
+  "category": "open",
+  "pattern": "I have $500 and have never traded. What should I do first?",
+  "params": {}
+ }
+]

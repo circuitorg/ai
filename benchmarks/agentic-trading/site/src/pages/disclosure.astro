@@ -1,0 +1,45 @@
+---
+import { EDITORIAL_TEAM, OPERATOR, PUBLISHER, SITE } from "../../../config";
+import { latest } from "../data";
+import Page from "../layouts/Page.astro";
+
+const updated = [latest.cycle, "2026-12-16"].sort().at(-1) ?? latest.cycle;
+const jsonLd = [{
+  "@type": "WebPage",
+  name: "Disclosure",
+  description: "Operator stewardship, methodological independence, editorial policy, and public verification standards for Agentic Trading.",
+  dateModified: updated,
+  author: EDITORIAL_TEAM,
+  publisher: PUBLISHER,
+  mainEntityOfPage: new URL("/disclosure", SITE.origin).href,
+}];
+---
+<Page
+  title="Disclosure"
+  description="Operator stewardship, methodological independence, editorial policy, and public verification standards for Agentic Trading."
+  path="/disclosure"
+  jsonLd={jsonLd}
+  lean="formal"
+>
+  <article class="card article">
+    <h1>Disclosure</h1>
+    <p class="updated">Method version {latest.methodology}. Latest cycle {latest.cycle}. Updated <time datetime={updated}>{updated}</time>.</p>
+    <div class="prose">
+      <h2 id="operator">Operator stewardship</h2>
+      <p>Agentic Trading is operated and published by <strong>{OPERATOR.name}</strong>, the makers of <a href={OPERATOR.circuitUrl}>{OPERATOR.product}</a>. Product links across the site to <a href={OPERATOR.circuitUrl}>Circuit</a>, <a href={OPERATOR.docsUrl}>Circuit documentation</a>, <a href={OPERATOR.safetyUrl}>Circuit safety architecture</a>, <a href={OPERATOR.strategiesUrl}>live strategy reports</a>, and <a href={OPERATOR.aiRepoUrl}>circuitorg/ai</a> are labeled clearly as operator attribution or operator notes.</p>
+      <p>{OPERATOR.product} is measured alongside every other platform using ordinary public sign-ups, identical seeded questions, identical real-money trade cells, and the same open verification rules.</p>
+
+      <h2 id="independence">Methodological and editorial independence</h2>
+      <p>Every evaluated platform receives identical seeded research questions and standardized trade cells under one published specification (<code>spec/method-{latest.methodology}.json</code>). Cells run in the same order for every platform.</p>
+      <p>Neither <a href="/news">Industry News</a> nor benchmarks accept paid placement, sponsored rankings, or paid edits to recorded outcomes.</p>
+
+      <h2 id="verification">Onchain and primary-source verification</h2>
+      <p>Trade settlement is checked against public onchain state, or against platform trade records when funds do not settle onchain.</p>
+      <p><a href="/news">Industry News</a> cites public primary sources only, including official changelogs, protocol documentation, regulatory filings, and onchain records.</p>
+
+      <h2 id="replay">Public replay and open verification</h2>
+      <p>Every executed task, run record, trade journal, edition file, and SHA-256 manifest is published on the <a href="/benchmarks#raw">benchmarks page</a>. Anyone can recompute every published figure with <code>bun run verify</code> and replay recorded trade conversations with <code>bun run replay</code>. No account or API key is required.</p>
+      <p>Details of the suites, confidence intervals, and known limits are on the <a href="/methodology">methodology page</a>.</p>
+    </div>
+  </article>
+</Page>

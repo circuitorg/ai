@@ -1,0 +1,13 @@
+# The pinned runtime for checking a published edition: Bun 1.4.3 (the version CI uses, by image digest)
+# and the dependencies exactly as bun.lock lists them. It needs no key, account or network after the
+# build, except for `--site`.
+#   podman build -t agentic-trading-verify -f Containerfile .
+#   podman run --rm agentic-trading-verify                    # bun run verify && bun run replay
+#   podman run --rm agentic-trading-verify bun run check      # the full CI check, site build included
+FROM docker.io/oven/bun:1.4.3@sha256:ec06c3b6cea04192ae6770c434f668ca41d343ad19fa6472216c7b48be39c598
+ENV ASTRO_TELEMETRY_DISABLED=1
+WORKDIR /benchmark
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY . .
+CMD ["sh", "-c", "bun run verify && bun run replay"]

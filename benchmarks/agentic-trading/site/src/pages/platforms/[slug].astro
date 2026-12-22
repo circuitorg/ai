@@ -1,0 +1,229 @@
+---
+import { EDITORIAL_TEAM, OPERATOR, PUBLISHER, SITE } from "../../../../config";
+import { latest } from "../../data";
+import {
+  CATEGORY_LABELS,
+  platforms,
+  STATUS_LABELS,
+  type PlatformDossier,
+} from "../../platforms";
+import CircuitPromo from "../../components/CircuitPromo.astro";
+import Page from "../../layouts/Page.astro";
+import CitationBox from "../../components/CitationBox.astro";
+
+export const getStaticPaths = () => platforms.map((platform) => ({ params: { slug: platform.slug }, props: { platform } }));
+
+const { platform } = Astro.props as { platform: PlatformDossier };
+const path = `/platforms/${platform.slug}`;
+const categoryLabel = CATEGORY_LABELS[platform.category];
+const PEER_HEADINGS: Record<PlatformDossier["category"], string> = {
+  "hosted-agent": "Other hosted AI agents",
+  "mcp-cli": "Other MCP & CLI kits",
+  "smart-account": "Other smart accounts",
+  "open-source": "Other open-source frameworks",
+  "cloud-bot": "Other cloud exchange bots",
+};
+const peerHeading = PEER_HEADINGS[platform.category];
+const statusLabel = STATUS_LABELS[platform.benchmarkStatus];
+
+// Compute peer platforms in the same architecture category, sorted strictly alphabetically.
+const peers = platforms.filter((other) => other.category === platform.category && other.slug !== platform.slug);
+
+// Programmatic 95% interval overlap summary for tested platforms (obeys editorial neutrality symmetrically).
+function overlappingPeers(suite: "execution-accuracy" | "research-accuracy"): string[] {
+  const mine = platform.metrics.find((m) => m.suite === suite);
+  if (!mine || mine.n === 0 || mine.lo === null || mine.hi === null) return [];
+  return platforms
+    .filter((other) => other.slug !== platform.slug && other.benchmarkStatus === "tested")
+    .filter((other) => {
+      const stat = other.metrics.find((m) => m.suite === suite);
+      if (!stat || stat.n === 0 || stat.lo === null || stat.hi === null) return false;
+      return stat.lo <= mine.hi! && mine.lo! <= stat.hi;
+    })
+    .map((other) => other.name);
+}
+
+const execOverlaps = platform.benchmarkStatus === "tested" ? overlappingPeers("execution-accuracy") : [];
+const researchOverlaps = platform.benchmarkStatus === "tested" ? overlappingPeers("research-accuracy") : [];
+
+const description = `${platform.name}: ${platform.executionModel} (${platform.custodyModel}). Custody, supported venues, Cycle ${latest.cycle} benchmark status (${statusLabel.toLowerCase()}), and weekly Industry News changelog.`;
+const dossierUrl = new URL(path, SITE.origin).href;
+const execRel = platform.metrics.find((m) => m.suite === "execution-accuracy");
+const execTime = platform.metrics.find((m) => m.suite === "execution-latency");
+const metricSummary =
+  platform.benchmarkStatus === "tested" && execRel
+    ? ` Cycle ${latest.cycle} execution reliability ${execRel.formatted} (${execRel.intervalText})${execTime && execTime.formatted !== "—" ? `, median execution time ${execTime.formatted} (${execTime.intervalText})` : ""}${execOverlaps.length > 0 ? `; 95% reliability interval overlaps ${execOverlaps.join(", ")}` : ""}.`
+    : ` Benchmark status: ${statusLabel} (Cycle ${latest.cycle}).`;
+const citePlain = `Agentic Trading Research (${platform.lastUpdated}). ${platform.name} platform dossier (${platform.executionModel}; ${platform.custodyModel}).${metricSummary} ${dossierUrl}`;
+const citeMarkdown = `[${platform.name} platform dossier](${dossierUrl}) (Agentic Trading Research, updated ${platform.lastUpdated};${metricSummary})`;
+const citeBibtex = `@misc{agentictrading_platform_${platform.slug.replace(/[^a-z0-9]+/gi, "_")},\n  author = {Agentic Trading Research},\n  title = {${platform.name} Platform Dossier},\n  howpublished = {Agentic Trading},\n  year = {${platform.lastUpdated.slice(0, 4)}},\n  note = {Updated ${platform.lastUpdated}; Cycle ${latest.cycle}},\n  url = {${dossierUrl}}\n}`;
+
+// Keep JSON-LD strictly symmetric across all platforms with zero external vendor domain coupling.
+const jsonLd = [
+  {
+    "@type": ["Article", "TechArticle"],
+    headline: `${platform.name} platform profile`,
+    description,
+    datePublished: platform.profileUpdated,
+    dateModified: platform.lastUpdated,
+    author: EDITORIAL_TEAM,
+    publisher: PUBLISHER,
+    mainEntityOfPage: new URL(path, SITE.origin).href,
+    about: {
+      "@type": "SoftwareApplication",
+      name: platform.name,
+      applicationCategory: "FinanceApplication",
+      operatingSystem: platform.interface,
+      url: new URL(path, SITE.origin).href,
+    },
+  },
+  ...(platform.mentions.length > 0
+    ? [
+        {
+          "@type": "ItemList",
+          name: `${platform.name} Industry News mentions`,
+          numberOfItems: platform.mentions.length,
+          itemListElement: platform.mentions.map((mention, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: `${mention.dateline}: ${mention.excerpt}`,
+            url: new URL(mention.url, SITE.origin).href,
+          })),
+        },
+      ]
+    : []),
+];
+---
+<Page title={platform.name} description={description} path={path} jsonLd={jsonLd} lean="article">
+  <article class="card article">
+    <p class="news-crumb">
+      <a href="/platforms">Platforms</a> · <span>{categoryLabel}</span>
+    </p>
+    <h1>{platform.name}</h1>
+    <p class="updated">
+      {platform.executionModel} · Status: {statusLabel} · Updated <time datetime={platform.lastUpdated}>{platform.lastUpdated}</time>
+    </p>
+
+    <div class="prose">
+      <p><strong>{platform.summary}</strong></p>
+
+      <h2 id="profile">Profile</h2>
+      <table class="dossier-table">
+        <thead>
+          <tr><th>Field</th><th>Details</th></tr>
+        </thead>
+        <tbody>
+          <tr><td data-label="Field">Architecture</td><td data-label="Details">{categoryLabel} ({platform.executionModel})</td></tr>
+          <tr><td data-label="Field">Custody and signing</td><td data-label="Details">{platform.custodyModel}. {platform.custodyDetail}</td></tr>
+          <tr><td data-label="Field">Interface</td><td data-label="Details">{platform.interface}</td></tr>
+          <tr><td data-label="Field">Venues and chains</td><td data-label="Details">{platform.venues.join(", ")}</td></tr>
+          <tr><td data-label="Field">Testing and paper mode</td><td data-label="Details">{platform.testingMode}</td></tr>
+          <tr><td data-label="Field">Pricing and licence</td><td data-label="Details">{platform.pricing}</td></tr>
+          {platform.registryAgent?.setup && (
+            <tr><td data-label="Field">Benchmark setup</td><td data-label="Details">{platform.registryAgent.setup}</td></tr>
+          )}
+          {platform.registryAgent?.guard && (
+            <tr><td data-label="Field">Approval guard</td><td data-label="Details">{platform.registryAgent.guard}</td></tr>
+          )}
+          <tr>
+            <td data-label="Field">Public links</td>
+            <td data-label="Details">
+              <a href={platform.website} rel={platform.slug === "circuit" ? undefined : "nofollow"}>Website</a>
+              {platform.docsUrl && platform.docsUrl !== platform.website && (
+                <> · <a href={platform.docsUrl} rel={platform.slug === "circuit" ? undefined : "nofollow"}>Documentation</a></>
+              )}
+              {platform.links && platform.links.map((extra) => (
+                <> · <a href={extra.url} rel={platform.slug === "circuit" ? undefined : "nofollow"}>{extra.label}</a></>
+              ))}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {platform.slug === "circuit" && (
+        <p class="dossier-disclosure">
+          Operator disclosure: {OPERATOR.name} operates Agentic Trading and builds {OPERATOR.product}. {OPERATOR.product} was evaluated with the same public sign-up, seeded questions, trade cells, and open verification pipeline as every other platform (<a href="/disclosure">full disclosure</a>).
+        </p>
+      )}
+
+      <h2 id="benchmark">Benchmark status</h2>
+      {platform.benchmarkStatus === "tested" && platform.metrics.length > 0 ? (
+        <>
+          <p>
+            Measured in <a href="/benchmarks">Cycle {latest.cycle}</a> (method {latest.methodology}, <a href={`/data/edition-${latest.cycle}.json`}>edition data</a>).
+            {platform.registryAgent?.driver ? ` Driven by fixed model ${platform.registryAgent.driver}.` : ""}
+          </p>
+          <table class="dossier-metrics">
+            <thead>
+              <tr><th>Suite</th><th>Figure</th><th>Sample and 95% interval</th></tr>
+            </thead>
+            <tbody>
+              {platform.metrics.map((metric) => (
+                <tr>
+                  <td data-label="Suite">{metric.name}</td>
+                  <td data-label="Figure" class="num">{metric.formatted}</td>
+                  <td data-label="Sample and 95% interval" class="num">{metric.intervalText}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {platform.benchmarkNote && <p>{platform.benchmarkNote}</p>}
+          {execOverlaps.length > 0 && (
+            <p>On execution reliability, {platform.name}'s 95% Wilson interval overlaps {execOverlaps.join(", ")}. Samples are small; inspect the <a href="/benchmarks">full benchmark intervals</a> and <a href="/methodology">methodology</a> before comparing close figures.</p>
+          )}
+          {researchOverlaps.length > 0 && (
+            <p>On market research accuracy, {platform.name}'s 95% Wilson interval overlaps {researchOverlaps.join(", ")}.</p>
+          )}
+        </>
+      ) : (
+        <p>
+          Status: <strong>{statusLabel}</strong>.{" "}
+          {platform.benchmarkNote
+            ? platform.benchmarkNote
+            : `${platform.name} was not measured in Cycle ${latest.cycle}.`}{" "}
+          See the <a href="/benchmarks#queue">benchmark queue</a> and <a href="/methodology">methodology</a> for how platforms enter future cycles.
+        </p>
+      )}
+
+      <h2 id="changelog">Industry News mentions</h2>
+      {platform.mentions.length > 0 ? (
+        <ul class="changelog-list">
+          {platform.mentions.map((mention) => (
+            <li>
+              <span class="changelog-meta">
+                <a href={mention.url}>{mention.dateline}</a> · {mention.section}
+              </span>
+              <span class="changelog-excerpt">{mention.excerpt}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No <a href="/news">Industry News</a> dispatches have cited {platform.name} yet. Qualifying future releases, API changes, and security advisories link here automatically.</p>
+      )}
+
+      {peers.length > 0 && (
+        <>
+          <h2 id="peers">{peerHeading}</h2>
+          <p class="peer-strip">
+            {peers.map((peer, idx) => (
+              <>{idx > 0 && " · "}<a href={`/platforms/${peer.slug}`}>{peer.name}</a></>
+            ))}
+          </p>
+        </>
+      )}
+      <CitationBox
+        id="cite-platform"
+        heading={`Cite ${platform.name} dossier`}
+        plain={citePlain}
+        markdown={citeMarkdown}
+        bibtex={citeBibtex}
+        downloads={[
+          { label: "agents.json", href: "/data/agents.json" },
+          { label: `edition-${latest.cycle}.json`, href: `/data/edition-${latest.cycle}.json` },
+          { label: "weekly-ledger.json", href: "/data/weekly-ledger.json" },
+        ]}
+      />
+    </div>
+    {platform.slug === "circuit" && <CircuitPromo id="dossier-circuit-promo" compact />}
+  </article>
+</Page>
