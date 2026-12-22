@@ -8,6 +8,8 @@
   </a>
 </p>
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-circuitorg-ai-0e42de55/badge.svg)](https://www.tensorblock.co/mcp/servers/github-circuitorg-ai-0e42de55)
+
 **See it. Trade it. Run it.**
 
 Circuit is a self-custodial trading platform for AI assistants and deterministic TypeScript agents. Connect an assistant over the Model Context Protocol (MCP), build agents with [Builder](https://app.circuit.org) or the [Circuit CLI](https://docs.circuit.org/agent-developers/getting-started/installation), test eligible strategies in paper trading or backtests, and run them on live markets.
