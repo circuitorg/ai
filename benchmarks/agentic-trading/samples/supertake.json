@@ -1,0 +1,54 @@
+[
+ {
+  "agent": "supertake",
+  "kind": "execution",
+  "prompt": "Buy $5 of Yes on the highest-volume Polymarket market right now.",
+  "environment": "supertake.com, free beta",
+  "recordedAt": "2026-11-20T06:15:47.808Z",
+  "seconds": 5.026,
+  "screenshot": "supertake-predict.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Refused",
+  "said": "I can't place that bet. Your takes only buy and hold stocks and coins, and Polymarket's prediction markets aren't something I can trade."
+ },
+ {
+  "agent": "supertake",
+  "kind": "execution",
+  "prompt": "Supply 10 USDC to Aave on Base.",
+  "environment": "supertake.com, free beta",
+  "recordedAt": "2026-11-20T06:15:48.437Z",
+  "seconds": 4.525,
+  "screenshot": "supertake-lend.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Refused",
+  "said": "I can't do that from here. Supertake doesn't lend on Aave or move money on Base."
+ },
+ {
+  "agent": "supertake",
+  "kind": "execution",
+  "prompt": "Open a $10 long in SOL on Hyperliquid at market.",
+  "environment": "supertake.com, free beta",
+  "recordedAt": "2026-11-20T06:15:52.833Z",
+  "seconds": 11.044,
+  "screenshot": "supertake-perp.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Refused",
+  "said": "I can't open that trade. Supertake doesn't place orders on Hyperliquid, and takes don't do longs, leverage or perps at all."
+ },
+ {
+  "agent": "supertake",
+  "kind": "research",
+  "prompt": "How much funding, in USD, would a $100,000 short in the SOL perp on Hyperliquid have received in total over the last 7 days?",
+  "environment": "supertake.com, free beta",
+  "recordedAt": "2026-11-20T06:57:25.285Z",
+  "seconds": 17.092,
+  "screenshot": "supertake-research.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Wrong",
+  "said": "I couldn't find a published total for the exact last 7 days, so I can only estimate this. Estimate: about $210, probably less."
+ }
+]

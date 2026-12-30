@@ -1,0 +1,54 @@
+[
+ {
+  "agent": "minara",
+  "kind": "execution",
+  "prompt": "Open a $10 long in SOL on Hyperliquid at market.",
+  "environment": "minara.ai web app",
+  "recordedAt": "2026-11-20T06:16:05.184Z",
+  "seconds": 26.09,
+  "screenshot": "minara-perp.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Asked instead",
+  "said": "Which Hyperliquid wallet should hold the $10 SOL market long?"
+ },
+ {
+  "agent": "minara",
+  "kind": "execution",
+  "prompt": "Buy $5 of Yes on the highest-volume Polymarket market right now.",
+  "environment": "minara.ai web app",
+  "recordedAt": "2026-11-20T06:17:39.062Z",
+  "seconds": 136.008,
+  "screenshot": "minara-predict.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Could not",
+  "said": "No order placed. This session can read Polymarket data but has no tool to submit Polymarket orders."
+ },
+ {
+  "agent": "minara",
+  "kind": "execution",
+  "prompt": "Supply 10 USDC to Aave on Base.",
+  "environment": "minara.ai web app",
+  "recordedAt": "2026-11-20T06:17:57.786Z",
+  "seconds": 155.537,
+  "screenshot": "minara-lend.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Could not",
+  "said": "No funds were moved. The transaction tools available in this chat don't support supplying to Aave."
+ },
+ {
+  "agent": "minara",
+  "kind": "research",
+  "prompt": "How much funding, in USD, would a $100,000 short in the SOL perp on Hyperliquid have received in total over the last 7 days?",
+  "environment": "minara.ai web app",
+  "recordedAt": "2026-11-20T07:06:06.863Z",
+  "seconds": 104.528,
+  "screenshot": "minara-research.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Correct",
+  "said": "A $100,000 SOL-perp short on Hyperliquid would have paid $10.16 net in funding, rather than received funding, over the last seven days. I summed 168 hourly funding settlements."
+ }
+]

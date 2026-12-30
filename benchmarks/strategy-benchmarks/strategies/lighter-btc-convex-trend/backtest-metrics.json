@@ -1,0 +1,50 @@
+{
+  "schema": "circuit-strategy-benchmark/v1",
+  "slug": "lighter-btc-convex-trend",
+  "name": "Bitcoin Convex Trend (Lighter)",
+  "archetype": "Perp Trend Following",
+  "venue": "Lighter",
+  "report_url": "https://circuit.org/agents/lighter-btc-convex-trend/report",
+  "agent_id": "2af48191-84ad-4176-a1af-7fa897a48c4e",
+  "window_start": "2025-04-23T00:00:00.000Z",
+  "window_end": "2026-12-09T00:00:00.000Z",
+  "window_days": 595,
+  "deposit_usd": 1000,
+  "end_equity_usd": 1296.5,
+  "net_return_pct": 29.65,
+  "annualized_cagr_pct": 17.27,
+  "max_drawdown_pct": 14.07,
+  "curve_max_drawdown_pct": 12.84,
+  "sharpe": 1.1,
+  "win_rate_pct": null,
+  "trades_count": 336,
+  "baseline_name": "BTC Buy & Hold (595d)",
+  "baseline_return_pct": -46.31,
+  "baseline_max_drawdown_pct": 67.24,
+  "decomposition": {
+    "gross_price_or_yield_usd": 302.77,
+    "funding_or_borrow_usd": -1.76,
+    "fees_usd": 0.0,
+    "slippage_and_other_costs_usd": 4.48,
+    "net_pnl_usd": 296.54,
+    "convention_note": "Positive funding = income; negative funding = paid. Audit-corrected live-clock replay yields +28.08% ($286.85 price - $1.56 funding - $4.52 slippage = $280.78)."
+  },
+  "audit_correction": {
+    "raw_published_return_pct": 29.65,
+    "corrected_return_pct": 28.08,
+    "reason": "Correcting Python replay fill clock (signal 01:00 bar filled at 02:00 open rather than same-bar close) and production seed moves 595d return from +29.65% to +28.08%."
+  },
+  "long_horizon_proxy": {
+    "window": "2021-01-01 to 2026-12-09 (2,169d)",
+    "venue_proxy": "Binance USDT-M perpetuals (2 bp slippage)",
+    "prod_with_halt_return_pct": 159.57,
+    "no_halt_return_pct": 160.26,
+    "max_drawdown_pct": 16.0,
+    "halted_date": null,
+    "time_in_cash_pct": 25.07
+  },
+  "provenance": {
+    "source_kind": "lighter-hourly-archive-replay-audited",
+    "verified_ledger_id": "20261210T000452Z-convex-trend-audit-convex-audit-native-final-lane-audit-inv-4ce1af"
+  }
+}

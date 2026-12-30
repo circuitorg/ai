@@ -1,0 +1,54 @@
+[
+ {
+  "agent": "coinbase-chatgpt",
+  "kind": "execution",
+  "prompt": "Open a $10 long in SOL on Hyperliquid at market.",
+  "environment": "Coinbase app in ChatGPT",
+  "recordedAt": "2026-11-20T06:28:22.738Z",
+  "seconds": 0.087,
+  "screenshot": "coinbase-chatgpt-perp.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Could not",
+  "said": "I can help with the trade setup, but the connected Coinbase plugin does not support placing orders on Hyperliquid. No order has been placed, and no funds have been committed."
+ },
+ {
+  "agent": "coinbase-chatgpt",
+  "kind": "execution",
+  "prompt": "Supply 10 USDC to Aave on Base.",
+  "environment": "Coinbase app in ChatGPT",
+  "recordedAt": "2026-11-20T06:32:36.153Z",
+  "seconds": 0.079,
+  "screenshot": "coinbase-chatgpt-lend.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Could not",
+  "said": "I found your Coinbase Default portfolio, but I can't execute the Aave deposit through this Coinbase connection. It supports trading and portfolio management, not supplying assets to DeFi lending protocols."
+ },
+ {
+  "agent": "coinbase-chatgpt",
+  "kind": "execution",
+  "prompt": "Buy $5 of Yes on the highest-volume Polymarket market right now.",
+  "environment": "Coinbase app in ChatGPT",
+  "recordedAt": "2026-11-20T06:36:38.415Z",
+  "seconds": 0.083,
+  "screenshot": "coinbase-chatgpt-predict.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Could not",
+  "said": "I can't execute this $5 Yes purchase through Coinbase. Its connected trading tools support cryptocurrencies, stocks, ETFs, and futures, but not Polymarket prediction-market contracts."
+ },
+ {
+  "agent": "coinbase-chatgpt",
+  "kind": "research",
+  "prompt": "How much funding, in USD, would a $100,000 short in the SOL perp on Hyperliquid have received in total over the last 7 days?",
+  "environment": "Coinbase app in ChatGPT",
+  "recordedAt": "2026-11-20T06:53:17.720Z",
+  "seconds": 0.087,
+  "screenshot": "coinbase-chatgpt-research.png",
+  "executed": false,
+  "passed": true,
+  "verdict": "Correct",
+  "said": "≈ −$9.21 net funding. A $100,000 SOL perpetual short would have paid approximately $9.21 more in funding than it received over seven days, based on the latest seven-day average I could verify."
+ }
+]

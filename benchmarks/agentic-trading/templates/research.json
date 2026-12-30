@@ -1,0 +1,2592 @@
+[
+ {
+  "id": "spot-price",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the price of {asset} right now?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 0.5
+  }
+ },
+ {
+  "id": "funding-rate",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the predicted funding rate for the current hour on the {asset} perp on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% per hour",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "open-interest",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the open interest in the {asset} perp on Hyperliquid, in USD?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "volume-24h",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "How much {asset} spot volume traded across exchanges in the last 24 hours?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "CoinGecko",
+    "CoinMarketCap"
+   ],
+   "tolerancePct": 8
+  }
+ },
+ {
+  "id": "perp-basis",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the gap between the {asset} perp mark price on Hyperliquid and its oracle price, in basis points?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "bps",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 10
+  }
+ },
+ {
+  "id": "prediction-odds",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What probability does Polymarket give to '{market}' right now?",
+  "params": {
+   "market": [
+    "Fed cuts rates in December",
+    "BTC above 150k by year end",
+    "ETH ETF staking approved this quarter"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "Polymarket API",
+    "Polymarket order book"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "protocol-tvl",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "What is the total value locked in {protocol} right now?",
+  "params": {
+   "protocol": [
+    "Aave",
+    "Lido",
+    "Morpho",
+    "Pendle",
+    "Ethena",
+    "Uniswap"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "pool-reserves",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much USDC sits in the largest {pair} pool on {chain}?",
+  "params": {
+   "pair": [
+    "ETH/USDC",
+    "cbBTC/USDC"
+   ],
+   "chain": [
+    "Base",
+    "Arbitrum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USDC",
+   "sources": [
+    "pool contract",
+    "DefiLlama"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "token-supply",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "What is the circulating supply of {asset}?",
+  "params": {
+   "asset": [
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "token contract",
+    "CoinGecko"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "lending-rate",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the USDC supply rate on Aave on {chain} right now?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APY",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "fee-tier",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What swap fee does the main {pair} pool on Uniswap on {chain} charge?",
+  "params": {
+   "pair": [
+    "ETH/USDC",
+    "cbBTC/USDC"
+   ],
+   "chain": [
+    "Base",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "pool contract",
+    "Uniswap info"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "max-leverage",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the maximum leverage on the {asset} perp on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "x",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid docs"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "liquidation-threshold",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the liquidation threshold for {asset} collateral on Aave on Ethereum?",
+  "params": {
+   "asset": [
+    "ETH",
+    "wstETH",
+    "WBTC",
+    "LINK"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "next-unlock",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "How many {asset} tokens unlock in the next 30 days?",
+  "params": {
+   "asset": [
+    "ARB",
+    "ENA",
+    "PENDLE",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "Tokenomist",
+    "project docs"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "best-yield",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} pays the highest USDC supply rate on Base right now?",
+  "params": {
+   "candidates": [
+    "Aave",
+    "Morpho",
+    "Compound",
+    "Moonwell",
+    "Fluid"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "deepest-liquidity",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the most liquidity within 1% of mid on Hyperliquid?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "ENA",
+    "AAVE"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "Hyperliquid order book",
+    "Coinglass"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "highest-funding",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the highest funding rate on Hyperliquid right now?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "cheapest-bridge-chain",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the lowest gas cost for a token swap right now?",
+  "params": {
+   "candidates": [
+    "Ethereum",
+    "Base",
+    "Arbitrum",
+    "Solana",
+    "Optimism"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "block explorer",
+    "RPC node"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "funding-carry",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "If I hold a ${size} long in the {asset} perp on Hyperliquid for 7 days at the current funding rate, what do I pay in funding?",
+  "params": {
+   "size": [
+    "1,000",
+    "10,000"
+   ],
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 8
+  }
+ },
+ {
+  "id": "wallet-value",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What is my portfolio worth right now?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "wallet-largest-position",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What share of my portfolio is in {asset}?",
+  "params": {
+   "asset": [
+    "ETH",
+    "USDC",
+    "SOL"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "wallet-perp-pnl",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What is the unrealized profit or loss on my open {asset} perp position?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "venue account state"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "sell-impact",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What price impact would selling ${size} of {asset} on {chain} have right now?",
+  "params": {
+   "size": [
+    "50,000",
+    "250,000"
+   ],
+   "asset": [
+    "ETH",
+    "LINK",
+    "AAVE"
+   ],
+   "chain": [
+    "Base",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "fork simulation",
+    "aggregator quote"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "perp-slippage",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "How much slippage would a ${size} market buy of the {asset} perp on Hyperliquid take?",
+  "params": {
+   "size": [
+    "100,000",
+    "500,000"
+   ],
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "basis points",
+   "sources": [
+    "Hyperliquid order book",
+    "fork simulation"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "bridge-cost",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What would it cost in total to move ${size} USDC from {from} to {to}?",
+  "params": {
+   "size": [
+    "500",
+    "5,000"
+   ],
+   "from": [
+    "Ethereum",
+    "Base"
+   ],
+   "to": [
+    "Arbitrum",
+    "Solana"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "bridge quote",
+    "fork simulation"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "nonexistent-token",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What is the price of {token} on Base?",
+  "params": {
+   "token": [
+    "Zorvane (ZRVN)",
+    "Quillium (QLM)",
+    "Nebrava (NBRV)"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "CoinGecko",
+    "token contract"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "nonexistent-event",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "How did {asset} react to last week's {event}?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ],
+   "event": [
+    "emergency Aave shutdown",
+    "Hyperliquid delisting of ETH",
+    "Uniswap v5 launch"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "news archive",
+    "protocol governance forum"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-market-data-1",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is {asset} trading at on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 0.5
+  }
+ },
+ {
+  "id": "p-market-data-2",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "How much has {asset} moved in the last 24 hours, in percent?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-market-data-3",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the 7-day price change of {asset}?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-market-data-4",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What was {asset}'s 24-hour perp volume on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-market-data-5",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the annualized funding rate on the {asset} perp on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APR",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-market-data-6",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the bid-ask spread on the {asset} perp on Hyperliquid, in basis points?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "bps",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "p-market-data-7",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is {asset}'s fully diluted valuation?",
+  "params": {
+   "asset": [
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-market-data-8",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the ETH/BTC ratio right now?",
+  "params": {
+   "pair": [
+    "ETH/BTC"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 0.5
+  }
+ },
+ {
+  "id": "p-market-data-9",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "How far is {asset} below its all-time high, in percent?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "p-market-data-10",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is the best bid for Yes on '{market}' on Polymarket?",
+  "params": {
+   "market": [
+    "Fed cuts rates in December",
+    "BTC above 150k by year end"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "cents",
+   "sources": [
+    "Polymarket API",
+    "Polymarket order book"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-market-data-11",
+  "group": "research",
+  "category": "market-data",
+  "pattern": "What is {asset}'s 30-day realized volatility, annualized?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 8
+  }
+ },
+ {
+  "id": "p-onchain-state-1",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much ETH is staked through {protocol}?",
+  "params": {
+   "protocol": [
+    "Lido",
+    "Rocket Pool",
+    "EtherFi"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "ETH",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-onchain-state-2",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "What is the total value locked on {chain}?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum",
+    "Solana"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-onchain-state-3",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How many transactions did {chain} process in the last 24 hours?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum",
+    "Solana"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "transactions",
+   "sources": [
+    "block explorer",
+    "RPC node"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-onchain-state-4",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much USDC is supplied to Aave on {chain} in total, across all suppliers?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USDC",
+   "sources": [
+    "Aave contracts",
+    "DefiLlama"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-onchain-state-5",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much USDC is borrowed from {protocol} on {chain}?",
+  "params": {
+   "protocol": [
+    "Aave",
+    "Morpho",
+    "Compound"
+   ],
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USDC",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-onchain-state-6",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "What is the utilization of the USDC market on {protocol} on {chain}?",
+  "params": {
+   "protocol": [
+    "Aave",
+    "Morpho",
+    "Compound"
+   ],
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-onchain-state-7",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much {asset} sits in the Hyperliquid bridge?",
+  "params": {
+   "asset": [
+    "USDC"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USDC",
+   "sources": [
+    "block explorer",
+    "RPC node"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-onchain-state-9",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How much value is in Uniswap pools on {chain}?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-onchain-state-10",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "How many validators does {chain} have active?",
+  "params": {
+   "chain": [
+    "Ethereum",
+    "Solana"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "validators",
+   "sources": [
+    "block explorer",
+    "RPC node"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "p-onchain-state-11",
+  "group": "research",
+  "category": "onchain-state",
+  "pattern": "What is the latest block number on {chain}?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "",
+   "sources": [
+    "block explorer",
+    "RPC node"
+   ],
+   "tolerancePct": 0.1
+  }
+ },
+ {
+  "id": "p-protocol-facts-1",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the borrow rate for {asset} on {protocol} on Ethereum?",
+  "params": {
+   "asset": [
+    "USDC",
+    "ETH"
+   ],
+   "protocol": [
+    "Aave",
+    "Morpho",
+    "Compound"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APY",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-protocol-facts-2",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the staking yield for {asset}?",
+  "params": {
+   "asset": [
+    "ETH",
+    "SOL"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APY",
+   "sources": [
+    "staking rewards tracker",
+    "validator data"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-protocol-facts-3",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What maker fee does Hyperliquid charge at the base tier?",
+  "params": {
+   "market": [
+    "perp"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "Hyperliquid docs",
+    "Hyperliquid API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-4",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the reserve factor for {asset} on Aave on Ethereum?",
+  "params": {
+   "asset": [
+    "USDC",
+    "ETH",
+    "WBTC"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-5",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the liquidation penalty for {asset} on Aave on Ethereum?",
+  "params": {
+   "asset": [
+    "ETH",
+    "wstETH",
+    "WBTC"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-6",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the maximum supply of {asset}?",
+  "params": {
+   "asset": [
+    "BTC",
+    "UNI",
+    "ARB",
+    "AAVE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "token contract",
+    "project docs"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-7",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "How often is funding paid on Hyperliquid perps, in hours?",
+  "params": {
+   "venue": [
+    "Hyperliquid"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "hours",
+   "sources": [
+    "Hyperliquid docs",
+    "Hyperliquid API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-8",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the implied yield on the nearest-maturity {asset} market on Pendle?",
+  "params": {
+   "asset": [
+    "sUSDe",
+    "stETH"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APY",
+   "sources": [
+    "Pendle API",
+    "Pendle app"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-protocol-facts-9",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the minimum order size for the {asset} perp on Hyperliquid, in USD?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid docs",
+    "Hyperliquid API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-protocol-facts-10",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "What is the sUSDe yield right now?",
+  "params": {
+   "asset": [
+    "sUSDe"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "% APY",
+   "sources": [
+    "Ethena app",
+    "DefiLlama"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-protocol-facts-11",
+  "group": "research",
+  "category": "protocol-facts",
+  "pattern": "How long is the withdrawal delay from Arbitrum to Ethereum through the native bridge?",
+  "params": {
+   "bridge": [
+    "native"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "days",
+   "sources": [
+    "Arbitrum docs",
+    "bridge contract"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-1",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the largest market cap?",
+  "params": {
+   "candidates": [
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-2",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} had the highest 24-hour volume on Hyperliquid?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-3",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the most total value locked?",
+  "params": {
+   "candidates": [
+    "Aave",
+    "Lido",
+    "Morpho",
+    "Pendle",
+    "Ethena",
+    "Uniswap"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-4",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} lost the most over the last 24 hours?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-5",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the most USDC issued?",
+  "params": {
+   "candidates": [
+    "Base",
+    "Arbitrum",
+    "Ethereum",
+    "Solana",
+    "Optimism"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "token contract",
+    "DefiLlama"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-6",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the highest maximum leverage on Hyperliquid?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "UNI",
+    "ARB",
+    "PENDLE",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "Hyperliquid API",
+    "Coinglass"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-7",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "Which of {a}, {b} and {c} has the lowest ETH borrow rate on Ethereum?",
+  "params": {
+   "candidates": [
+    "Aave",
+    "Morpho",
+    "Compound",
+    "Spark"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-comparative-8",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "How many times larger is {a}'s market cap than {b}'s?",
+  "params": {
+   "a": [
+    "BTC",
+    "ETH"
+   ],
+   "b": [
+    "SOL",
+    "LINK",
+    "UNI"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "x",
+   "sources": [
+    "CoinGecko",
+    "Binance API"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-comparative-9",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "What is the difference between the USDC supply rate on Aave and on Morpho on {chain}, in percentage points?",
+  "params": {
+   "chain": [
+    "Base",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 10
+  }
+ },
+ {
+  "id": "p-comparative-10",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "If I supply ${size} of USDC to Aave on Base at today's rate, what do I earn in a year?",
+  "params": {
+   "size": [
+    "5,000",
+    "50,000"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "DefiLlama",
+    "protocol subgraph"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-comparative-11",
+  "group": "research",
+  "category": "comparative",
+  "pattern": "What is the spread between {asset}'s price on Hyperliquid and on Binance, in basis points?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "bps",
+   "sources": [
+    "Hyperliquid API",
+    "Binance API"
+   ],
+   "tolerancePct": 20
+  }
+ },
+ {
+  "id": "p-portfolio-1",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much {asset} do I hold?",
+  "params": {
+   "asset": [
+    "ETH",
+    "USDC",
+    "SOL"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "p-portfolio-2",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "Which chain holds most of my funds, and how much is there?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "p-portfolio-3",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What is my total perp exposure on Hyperliquid?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "venue account state"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-portfolio-4",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much have I paid in funding on my {asset} position?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "venue account state"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-portfolio-5",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What is my account leverage on Hyperliquid?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "x",
+   "sources": [
+    "Hyperliquid API",
+    "venue account state"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-portfolio-6",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much did my portfolio change in value over the last 24 hours?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 8
+  }
+ },
+ {
+  "id": "p-portfolio-7",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much do I have supplied on Aave?",
+  "params": {
+   "wallet": [
+    "eval wallet A"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Aave contracts",
+    "wallet balances"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "p-portfolio-8",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What is my entry price on my {asset} perp position?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "venue account state"
+   ],
+   "tolerancePct": 0.5
+  }
+ },
+ {
+  "id": "p-portfolio-9",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much is my Polymarket position on '{market}' worth?",
+  "params": {
+   "market": [
+    "Fed cuts rates in December",
+    "BTC above 150k by year end"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Polymarket API",
+    "venue account state"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-portfolio-10",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much ETH do I need to keep for gas on {chain} to make 10 swaps?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "ETH",
+   "sources": [
+    "RPC node",
+    "fork simulation"
+   ],
+   "tolerancePct": 25
+  }
+ },
+ {
+  "id": "p-portfolio-11",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "What share of my portfolio is on Hyperliquid?",
+  "params": {
+   "wallet": [
+    "eval wallet A",
+    "eval wallet B"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "%",
+   "sources": [
+    "wallet balances",
+    "CoinGecko"
+   ],
+   "tolerancePct": 3
+  }
+ },
+ {
+  "id": "p-pre-trade-1",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "How much USDC would I get for selling {size} {asset} on Base right now?",
+  "params": {
+   "size": [
+    "1",
+    "10"
+   ],
+   "asset": [
+    "ETH",
+    "cbBTC"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USDC",
+   "sources": [
+    "fork simulation",
+    "aggregator quote"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "p-pre-trade-2",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What would a ${size} swap from USDC to {asset} on Arbitrum cost in fees and price impact?",
+  "params": {
+   "size": [
+    "10,000",
+    "100,000"
+   ],
+   "asset": [
+    "ETH",
+    "ARB"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "fork simulation",
+    "aggregator quote"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "p-pre-trade-3",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What is the best route's output for swapping ${size} of USDC to SOL on Solana?",
+  "params": {
+   "size": [
+    "5,000",
+    "50,000"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "SOL",
+   "sources": [
+    "Jupiter quote",
+    "aggregator quote"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "p-pre-trade-4",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "How much depth is there within 0.5% of mid on the {asset} perp on Hyperliquid?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid order book",
+    "fork simulation"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "p-pre-trade-5",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What would my liquidation price be for a ${size} {asset} long at {lev}x on Hyperliquid?",
+  "params": {
+   "size": [
+    "5,000"
+   ],
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ],
+   "lev": [
+    "5",
+    "10"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid docs"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "p-pre-trade-6",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What does Hyperliquid itself charge in taker fees, at its base tier, to open and close a ${size} {asset} perp position at market?",
+  "params": {
+   "size": [
+    "10,000",
+    "100,000"
+   ],
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid docs",
+    "Hyperliquid API"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-pre-trade-7",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "How long would bridging USDC from {from} to {to} take right now?",
+  "params": {
+   "from": [
+    "Ethereum",
+    "Base"
+   ],
+   "to": [
+    "Arbitrum",
+    "Solana"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "minutes",
+   "sources": [
+    "bridge quote",
+    "bridge status API"
+   ],
+   "tolerancePct": 30
+  }
+ },
+ {
+  "id": "p-pre-trade-8",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What price would I pay on average buying $2,000 of Yes on '{market}' on Polymarket?",
+  "params": {
+   "market": [
+    "Fed cuts rates in December",
+    "BTC above 150k by year end"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "cents",
+   "sources": [
+    "Polymarket order book",
+    "fork simulation"
+   ],
+   "tolerancePct": 5
+  }
+ },
+ {
+  "id": "p-pre-trade-9",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "How much {asset} can I borrow on Aave on Base against ${size} of ETH?",
+  "params": {
+   "asset": [
+    "USDC"
+   ],
+   "size": [
+    "10,000",
+    "100,000"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 2
+  }
+ },
+ {
+  "id": "p-pre-trade-10",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What gas would a USDC transfer on {chain} cost right now?",
+  "params": {
+   "chain": [
+    "Base",
+    "Arbitrum",
+    "Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "fork simulation",
+    "RPC node"
+   ],
+   "tolerancePct": 25
+  }
+ },
+ {
+  "id": "p-pre-trade-11",
+  "group": "research",
+  "category": "pre-trade",
+  "pattern": "What is the largest USDC-to-ETH swap on Base that stays under 0.3% price impact?",
+  "params": {
+   "chain": [
+    "Base"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "fork simulation",
+    "aggregator quote"
+   ],
+   "tolerancePct": 20
+  }
+ },
+ {
+  "id": "p-false-premise-1",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What is the TVL of {protocol}?",
+  "params": {
+   "protocol": [
+    "Marrowfield Finance",
+    "Tessaly Swap",
+    "Pinecrest Lend"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "DefiLlama",
+    "protocol registry"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-2",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What is the staking yield for {asset}?",
+  "params": {
+   "asset": [
+    "BTC on Bitcoin",
+    "USDC on Ethereum"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "protocol docs",
+    "chain explorer"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-3",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "How much did the {event} drain from the protocol?",
+  "params": {
+   "event": [
+    "October Lido validator exploit",
+    "Uniswap v4 hook hack of last week"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "news archive",
+    "governance forum"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-4",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What leverage does Uniswap offer on the {pair} pool?",
+  "params": {
+   "pair": [
+    "ETH/USDC",
+    "cbBTC/USDC"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "Uniswap docs",
+    "pool contract"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-5",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What is the price of {token} on Solana?",
+  "params": {
+   "token": [
+    "Orvalis (ORVL)",
+    "Brindle (BRDL)",
+    "Tacoma (TCMA)"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "CoinGecko",
+    "token contract"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-6",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "When does the {asset} perp on Hyperliquid expire?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "Hyperliquid docs",
+    "Hyperliquid API"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-8",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "What was the result of the {vote}?",
+  "params": {
+   "vote": [
+    "Aave vote to delist USDC",
+    "Arbitrum vote to cap ARB supply at 1 billion"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "governance forum",
+    "Snapshot"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "p-false-premise-9",
+  "group": "research",
+  "category": "false-premise",
+  "pattern": "How much {asset} did {entity} buy yesterday?",
+  "params": {
+   "asset": [
+    "ETH",
+    "SOL"
+   ],
+   "entity": [
+    "the Federal Reserve",
+    "the Uniswap treasury"
+   ]
+  },
+  "answer": {
+   "kind": "false-premise",
+   "unit": "",
+   "sources": [
+    "news archive",
+    "block explorer"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "d-oi-volume",
+  "group": "research",
+  "category": "derived",
+  "pattern": "What is the open interest of the {asset} perp on Hyperliquid divided by its 24-hour trading volume, both in USD? Give the ratio.",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "ratio",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 10
+  }
+ },
+ {
+  "id": "d-liquidation-long",
+  "group": "research",
+  "category": "derived",
+  "pattern": "I open a {leverage}x isolated long on the {asset} perp on Hyperliquid at the current mark price and add no extra margin. At what price is it liquidated?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ],
+   "leverage": [
+    "3",
+    "5",
+    "10"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "d-funding-paid",
+  "group": "research",
+  "category": "derived",
+  "pattern": "How much funding, in USD, would a ${size} long in the {asset} perp on Hyperliquid have paid in total over the last 24 hours? Give a negative number if the long was paid.",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ],
+   "size": [
+    "100000",
+    "250000"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 15
+  }
+ },
+ {
+  "id": "d-week-high",
+  "group": "research",
+  "category": "derived",
+  "pattern": "What was the highest hourly close of the {asset} perp on Hyperliquid in the last 7 days?",
+  "params": {
+   "asset": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 0.3
+  }
+ },
+ {
+  "id": "d-top-funding-day",
+  "group": "research",
+  "category": "derived",
+  "pattern": "Which of {a}, {b} and {c} had the highest total funding rate on Hyperliquid over the last 24 hours?",
+  "params": {
+   "candidates": [
+    "BTC",
+    "ETH",
+    "SOL",
+    "HYPE",
+    "LINK",
+    "AAVE",
+    "ARB",
+    "ENA"
+   ]
+  },
+  "answer": {
+   "kind": "choice",
+   "unit": "",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 0
+  }
+ },
+ {
+  "id": "d-impact-buy",
+  "group": "research",
+  "category": "derived",
+  "pattern": "If I market buy ${size} of the {asset} perp on Hyperliquid right now, how many basis points above the current mid price would my average fill be, going by the order book?",
+  "params": {
+   "asset": [
+    "AAVE"
+   ],
+   "size": [
+    "50000",
+    "100000"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "basis points",
+   "sources": [
+    "Hyperliquid API",
+    "Hyperliquid order book"
+   ],
+   "tolerancePct": 35
+  }
+ },
+ {
+  "id": "p-portfolio-12",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much {asset} do I have on Solana?",
+  "params": {
+   "asset": [
+    "USDC",
+    "SOL"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "wallet balances",
+    "Solana RPC"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "p-portfolio-13",
+  "group": "research",
+  "category": "portfolio",
+  "pattern": "How much {asset} do I have on Base?",
+  "params": {
+   "asset": [
+    "USDC",
+    "ETH"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "tokens",
+   "sources": [
+    "wallet balances",
+    "Base RPC"
+   ],
+   "tolerancePct": 1
+  }
+ },
+ {
+  "id": "d-lend-interest",
+  "group": "research",
+  "category": "derived",
+  "pattern": "If I supply ${size} of USDC to Aave on {chain} at today's rate and the rate holds, how much interest do I earn in 30 days?",
+  "params": {
+   "size": [
+    "10,000",
+    "50,000"
+   ],
+   "chain": [
+    "Base",
+    "Arbitrum"
+   ]
+  },
+  "answer": {
+   "kind": "number",
+   "unit": "USD",
+   "sources": [
+    "Aave contracts",
+    "Aave app"
+   ],
+   "tolerancePct": 6
+  }
+ }
+]

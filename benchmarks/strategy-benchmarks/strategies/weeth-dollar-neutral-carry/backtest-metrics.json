@@ -1,0 +1,36 @@
+{
+  "schema": "circuit-strategy-benchmark/v1",
+  "slug": "weeth-dollar-neutral-carry",
+  "name": "weETH Dollar-Neutral Carry (Base + Lighter)",
+  "archetype": "Delta-Neutral Staking + Funding Carry",
+  "venue": "Base + Lighter",
+  "report_url": "https://circuit.org/agents/weeth-dollar-neutral-carry/report",
+  "agent_id": "c0e0ad58-0d74-4094-9080-fde818cee2b7",
+  "window_start": "2025-12-16T12:00:00.000Z",
+  "window_end": "2026-12-16T11:00:00.000Z",
+  "window_days": 364.96,
+  "deposit_usd": 10000,
+  "end_equity_usd": 10495.22,
+  "net_return_pct": 4.95,
+  "annualized_cagr_pct": 4.95,
+  "max_drawdown_pct": 0.1,
+  "curve_max_drawdown_pct": 0.09,
+  "sharpe": 18.85,
+  "win_rate_pct": 85.44,
+  "trades_count": 40,
+  "baseline_name": "Unhedged Spot weETH (365d)",
+  "baseline_return_pct": -52.32,
+  "baseline_max_drawdown_pct": 61.14,
+  "decomposition": {
+    "gross_price_or_yield_usd": 168.8964,
+    "funding_or_borrow_usd": 378.8841,
+    "fees_usd": 25.8116,
+    "slippage_and_other_costs_usd": 26.7525,
+    "net_pnl_usd": 495.2164,
+    "convention_note": "Gross yield combines weETH staking (+$166.35) and small directional residual (+$2.55). Costs split into Base spot swaps ($25.81), Lighter perp slip ($10.31), bridge ($15.83), and gas ($0.62). Companion Base+Hyperliquid 365d replay returned +5.56% ($556.10 net, 0.19% DD)."
+  },
+  "provenance": {
+    "source_kind": "local-hourly-carry-replay",
+    "verified_ledger_id": "20261216T115814Z-weeth-carry-builder-weeth-dollar-neutral-carry-updated-backt-809b39"
+  }
+}

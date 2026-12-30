@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "module": "ESNext", "moduleResolution": "bundler", "strict": true,
+    "noUncheckedIndexedAccess": true, "resolveJsonModule": true, "skipLibCheck": true, "types": ["bun"]
+  },
+  "include": ["config.ts", "pipeline", "harness"]
+}

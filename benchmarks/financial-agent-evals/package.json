@@ -1,0 +1,26 @@
+{
+  "name": "@circuitorg/financial-agent-evals",
+  "version": "0.1.0",
+  "description": "Deterministic zero-key adversarial evaluation suite for financial AI agents, MCP servers, and autonomous trading strategy builders.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "eval": "bun run src/cli.ts",
+    "verify": "bun run src/cli.ts --target circuit-mcp --suite all --verify-manifest"
+  },
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "evals",
+    "trading",
+    "defi",
+    "benchmark",
+    "financial-agents",
+    "safety"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/circuitorg/ai.git",
+    "directory": "benchmarks/financial-agent-evals"
+  }
+}

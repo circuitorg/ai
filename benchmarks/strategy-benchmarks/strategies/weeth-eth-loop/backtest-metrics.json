@@ -1,0 +1,36 @@
+{
+  "schema": "circuit-strategy-benchmark/v1",
+  "slug": "weeth-eth-loop",
+  "name": "weETH Looped Staking Yield (Morpho Blue Base)",
+  "archetype": "Carry-Guarded Leveraged Staking",
+  "venue": "Morpho Blue (Base)",
+  "report_url": "https://circuit.org/agents/weeth-eth-loop/report",
+  "agent_id": "e68a65ae-fa88-4438-a57d-24660ac13633",
+  "window_start": "2025-12-17T00:00:00.000Z",
+  "window_end": "2026-12-16T00:00:00.000Z",
+  "window_days": 365,
+  "deposit_usd": 1375,
+  "end_equity_usd": 1443.59,
+  "net_return_pct": 4.99,
+  "annualized_cagr_pct": 4.99,
+  "max_drawdown_pct": 0.93,
+  "curve_max_drawdown_pct": 0.93,
+  "sharpe": 6.72,
+  "win_rate_pct": 89.32,
+  "trades_count": 161,
+  "baseline_name": "Unlooped 1x weETH Staking (365d)",
+  "baseline_return_pct": 2.41,
+  "baseline_max_drawdown_pct": 0.0,
+  "decomposition": {
+    "gross_price_or_yield_usd": 312.8052,
+    "funding_or_borrow_usd": -224.6463,
+    "fees_usd": 19.5679,
+    "slippage_and_other_costs_usd": 0.0,
+    "net_pnl_usd": 68.591,
+    "convention_note": "ETH-denominated loop valued at $1,375/ETH reference. Gross weETH staking (+$312.81) minus Morpho WETH borrow interest (-$224.65) minus swap and gas costs (-$19.57) = +$68.59 (+4.99% net ETH APY). Carry guard unlooped to 1x on 28 days when borrow exceeded staking."
+  },
+  "provenance": {
+    "source_kind": "local-lending-replay-morpho-base",
+    "verified_ledger_id": "20261216T140500Z-weeth-eth-loop-365d-morpho-base-10x-v2"
+  }
+}

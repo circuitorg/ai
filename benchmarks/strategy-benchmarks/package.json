@@ -1,0 +1,17 @@
+{
+  "name": "@circuitorg/strategy-benchmarks",
+  "version": "0.1.0",
+  "description": "Reproducible open-source strategy benchmarks with full fee, funding, slippage, drawdown, and Backtest vs Live Paper reconciliation.",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "scripts": {
+    "verify": "bun run runner/verify.ts",
+    "backtest": "bun run runner/backtest.ts",
+    "reconcile": "bun run runner/reconcile.ts",
+    "manifest": "bun run runner/manifest.ts"
+  },
+  "engines": {
+    "bun": ">=1.1.0"
+  }
+}

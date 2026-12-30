@@ -1,0 +1,133 @@
+---
+// Results against speed for one kind of work, one labelled point per measured agent. Time is laid
+// out as speed, each platform's share of the fastest one's, so that more is better on both axes
+// and the best corner is the top right. The seconds themselves sit beside each
+// name and in the table. The research and execution charts share this frame so they read as a pair.
+import type { Suite } from "../../../pipeline/schema";
+import { agents, league } from "../data";
+
+// `narrow` draws the same chart for a phone's width, at the same type size, instead of shrinking the wide one.
+interface Props { time: Suite; accuracy: Suite; title: string; axis: string; narrow?: boolean }
+const { time: timeSuite, accuracy: accuracySuite, title, axis, narrow = false } = Astro.props;
+const seconds = new Map(league(timeSuite).map((row) => [row.agent, row]));
+const points = league(accuracySuite).flatMap((accuracy) => {
+  const time = seconds.get(accuracy.agent);
+  const name = agents.find((agent) => agent.slug === accuracy.agent)?.name;
+  return time && name && time.value !== null && accuracy.value !== null ? [{ name, slug: accuracy.agent, time, accuracy, t: time.value, a: accuracy.value }] : [];
+});
+const [W, H, left, right, top, bottom] = narrow ? [350, 330, 34, 30, 40, 40] : [520, 380, 44, 84, 44, 40];
+// How far along the axis a time sits: its share of the fastest platform's speed, so the fastest
+// sits at 100 and one that takes four times as long at 25.
+const quickest = Math.min(...points.map((point) => point.t));
+const x = (seconds: number) => mark((quickest / seconds) * 100);
+const mark = (share: number) => left + (share / 100) * (W - left - right);
+const y = (value: number) => top + (1 - value / 100) * (H - top - bottom);
+const ticks = [0, 25, 50, 75, 100];
+// The agents no other agent beats on both measures, fastest first. They are joined by
+// the accent line and named in ink; every other agent is beaten on both by one of them and is named in grey. The
+// rule is the same whoever leads.
+const frontier = points.filter((point) => !points.some((other) => other !== point && other.t <= point.t && other.a >= point.a && (other.t < point.t || other.a > point.a))).sort((a, b) => a.t - b.t);
+// The line joins the unbeaten platforms and stops at the last of them: carried on to the edge it
+// would run through platforms that match its result but take longer, as if they led too.
+const line = frontier.length ? [`${x(frontier[0]!.t)},${y(0)}`, ...frontier.flatMap((point, at) => [`${x(point.t)},${y(point.a)}`, ...(frontier[at + 1] ? [`${x(frontier[at + 1]!.t)},${y(point.a)}`] : [])])].join(" ") : "";
+const leads = new Set(frontier.map((point) => point.name));
+// The platform nearest the best corner, fastest and most often right at once, is drawn larger and
+// named in heavier type, so the eye lands on it first. The rule is the same whoever that is.
+const first = [...points].sort((a, b) => Math.hypot(100 - (quickest / a.t) * 100, 100 - a.a) - Math.hypot(100 - (quickest / b.t) * 100, 100 - b.a))[0];
+const half = (point: (typeof points)[number]) => (point === first ? 14 : 9);
+// Names sit under their points, or over them, centred: a name set to one side reads as if its
+// platform reached that far along the axis. Where two points are close, the later name moves to the first
+// free spot around its point, so no two names overlap.
+// Every point is taken ground too, so a name never sits on another platform's point.
+const taken: { x1: number; x2: number; y1: number; y2: number }[] = points.map((point) => ({ x1: x(point.t) - half(point) - 2, x2: x(point.t) + half(point) + 2, y1: y(point.a) - half(point) - 2, y2: y(point.a) + half(point) + 2 }));
+// The dotted line's level stretches are taken ground as well, so a name never sits on the line.
+frontier.forEach((point, at) => frontier[at + 1] && taken.push({ x1: x(frontier[at + 1]!.t), x2: x(point.t), y1: y(point.a) - 3, y2: y(point.a) + 3 }));
+// ...and so are its upright stretches.
+frontier.forEach((point, at) => taken.push({ x1: x(point.t) - 3, x2: x(point.t) + 3, y1: y(point.a) + half(point), y2: y(frontier[at - 1]?.a ?? 0) }));
+const labels = new Map(
+  [...points].sort((a, b) => a.t - b.t).map((point) => {
+    // A name carries its seconds, since the axis does not read in them; a phone has no room for both.
+    const [px, py, width] = [x(point.t), y(point.a), (point.name.length + (narrow ? 0 : 7)) * (point === first ? 7.8 : 7.2)];
+    // A name stands clear of its own mark, further off when the mark is the larger one.
+    const off = half(point) - 9;
+    type Spot = { dx: number; dy: number; anchor: "start" | "end" | "middle" };
+    // Under the mark first, or over it for a platform on the dotted line, whose line runs down from it.
+    // When that is taken the name moves left, never right: a name reaching toward the fast side reads
+    // as its platform being faster than it is. Beside the mark, on its slow side, is the last resort.
+    const [under, over] = [24, -14];
+    const [near, far] = leads.has(point.name) ? [over, under] : [under, over];
+    const spots = ([
+      { dx: 0, dy: near, anchor: "middle" }, { dx: 0, dy: far, anchor: "middle" },
+      ...[near, far].flatMap((dy) => [{ dx: -18, dy, anchor: "middle" }, { dx: 9, dy, anchor: "end" }, { dx: -34, dy, anchor: "middle" }]),
+      { dx: 0, dy: near + Math.sign(near) * 12, anchor: "middle" }, { dx: 0, dy: far + Math.sign(far) * 12, anchor: "middle" },
+      { dx: 9, dy: near + Math.sign(near) * 12, anchor: "end" }, { dx: 9, dy: far + Math.sign(far) * 12, anchor: "end" },
+      ...[4, -3, 11, -10, 18].map((dy) => ({ dx: -13, dy, anchor: "end" })),
+    ] as Spot[]).map((spot): Spot => (Math.abs(spot.dy) > 12 ? { ...spot, dy: spot.dy + Math.sign(spot.dy) * off } : { ...spot, dx: spot.dx + Math.sign(spot.dx) * off }));
+    const box = (spot: Spot) => {
+      const x1 = spot.anchor === "end" ? px + spot.dx - width : spot.anchor === "middle" ? px + spot.dx - width / 2 : px + spot.dx;
+      return { x1, x2: x1 + width, y1: py + spot.dy - 11, y2: py + spot.dy + 3 };
+    };
+    // A name has to sit inside the drawing, clear of the axis figures, and off every other name and point.
+    // ...and nearer to its own point than to anyone else's, so no name reads as a neighbour's.
+    const own = (spot: Spot) => {
+      const [cx, cy] = [(box(spot).x1 + box(spot).x2) / 2, (box(spot).y1 + box(spot).y2) / 2];
+      // A name beside its mark is long, so sideways distance counts for less there than for one set over or under.
+      const far = (other: (typeof points)[number]) => Math.hypot((cx - x(other.t)) / (spot.anchor === "middle" ? 1 : 3), cy - y(other.a));
+      return points.every((other) => other === point || far(point) < far(other));
+    };
+    const inside = (spot: Spot) => box(spot).x1 >= left && box(spot).x2 <= W && own(spot);
+    const free = spots.find((spot) => inside(spot) && !taken.some((held) => box(spot).x1 < held.x2 && box(spot).x2 > held.x1 && box(spot).y1 < held.y2 && box(spot).y2 > held.y1)) ?? spots.find(inside) ?? (spots[0] as Spot);
+    taken.push(box(free));
+    return [point.name, free] as const;
+  }),
+);
+// Where each name is drawn, with a paper box behind it so that grid lines do not run through its word gaps (IBM Plex
+// Mono advances 0.6em: names are 11px, the leading platform's 12px). A name set under or over its point that would
+// cross the right edge of the frame, and the dotted line there, goes under its mark and to the left instead.
+const placed = new Map(points.map((point) => {
+  const spot = labels.get(point.name);
+  const chars = point.name.length + (narrow ? 0 : ` ${point.t.toFixed(point.t < 10 ? 2 : 1)} s`.length);
+  const size = point === first ? 12 : 11;
+  const width = chars * size * 0.6 + 4;
+  let [nx, ny, anchor] = [x(point.t) + (spot?.dx ?? 13), y(point.a) + (spot?.dy ?? 4), spot?.anchor ?? "start"];
+  if (anchor === "middle" && ny - size > top && ny < H - bottom && nx + (width - 4) / 2 > W - right) {
+    const belowY = y(point.a) + half(point) + 25;
+    [nx, ny, anchor] = [x(point.t) - half(point) - 3, belowY <= H - bottom - 4 ? belowY : y(point.a) + 4, "end"];
+  }
+  const hx = nx - (anchor === "middle" ? width / 2 : anchor === "end" ? width : 0) + (anchor === "start" ? -2 : anchor === "end" ? 2 : 0);
+  return [point.name, { x: nx, y: ny, anchor, halo: { x: hx, y: ny - size + 1, width, height: size + 3 } }] as const;
+}));
+// The plot frame and the upright grid lines at 25, 50 and 75.
+const [x1, x2] = [left, W - right];
+---
+{points.length > 0 && (
+  <figure class:list={["tradeoff", narrow ? "narrow" : "wide"]}>
+    <h3>{title}</h3>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${title}: results against time for each measured platform`}>
+      {[25, 50, 75].map((tick) => <line class="vgrid" aria-hidden="true" x1={x1 + (tick / 100) * (x2 - x1)} x2={x1 + (tick / 100) * (x2 - x1)} y1={top} y2={H - bottom} />)}
+      <rect class="frame" aria-hidden="true" x={x1} y={top} width={x2 - x1} height={H - bottom - top} />
+      {ticks.map((tick) => (
+        <g>
+          <line class="grid" x1={left} x2={W - right} y1={y(tick)} y2={y(tick)} />
+          <text class="tick" x={left - 8} y={y(tick) + 4} text-anchor="end">{tick}</text>
+        </g>
+      ))}
+      {ticks.map((tick) => <text class="tick" x={mark(tick)} y={H - bottom + 18} text-anchor="middle">{tick}</text>)}
+      <text class="axis" x={left - 30} y={10}>{axis}</text>
+      <text class="axis" x={W - right} y={H - 6} text-anchor="end">Speed, % of fastest</text>
+      {points.length > 1 && <polyline class="frontier" points={line} />}
+      {points.map((point) => {
+        const at = placed.get(point.name)!;
+        return (
+          <g class:list={[!leads.has(point.name) && "beaten", point === first && "first"]}>
+            <title>{`${point.name}: ${point.a.toFixed(1)}% (${point.accuracy.lo?.toFixed(1)} to ${point.accuracy.hi?.toFixed(1)}), ${point.t.toFixed(2)} s (${point.time.lo?.toFixed(2)} to ${point.time.hi?.toFixed(2)})`}</title>
+            <image href={`/logos/${point.slug}.png`} x={x(point.t) - half(point)} y={y(point.a) - half(point)} width={half(point) * 2} height={half(point) * 2} preserveAspectRatio="xMidYMid slice" />
+            <rect class="halo" aria-hidden="true" x={at.halo.x} y={at.halo.y} width={at.halo.width} height={at.halo.height} />
+            <text class="name" x={at.x} y={at.y} text-anchor={at.anchor}>{point.name}{!narrow && <tspan class="secs"> {point.t.toFixed(point.t < 10 ? 2 : 1)} s</tspan>}</text>
+          </g>
+        );
+      })}
+    </svg>
+    {points.length > 1 && <p class="note">Up and to the right is better. The dotted line is the Pareto frontier.</p>}
+  </figure>
+)}

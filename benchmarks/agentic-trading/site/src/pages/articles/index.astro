@@ -1,0 +1,39 @@
+---
+import { PUBLISHER, SITE } from "../../../../config";
+import { articles, longDay } from "../../articles";
+import Page from "../../layouts/Page.astro";
+
+const description = "Empirical guides and reference analyses on agentic trading architectures, custody models, execution venues, and benchmark results.";
+const jsonLd = [
+  {
+    "@type": "CollectionPage",
+    name: "Articles",
+    description,
+    url: new URL("/articles", SITE.origin).href,
+    publisher: PUBLISHER,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: articles.length,
+      itemListElement: articles.map((article, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: article.title,
+        url: new URL(`/articles/${article.slug}`, SITE.origin).href,
+      })),
+    },
+  },
+];
+---
+<Page title="Articles" description={description} path="/articles" jsonLd={jsonLd}>
+  <header>
+    <h1>Articles</h1>
+    <p>Empirical guides and reference analyses on agentic trading platforms, custody, and benchmark results</p>
+  </header>
+  <section class="card">
+    <ul class="articles">
+      {articles.map((article) => (
+        <li><a href={`/articles/${article.slug}`}>{article.title}</a><p>{article.description}</p><p class="updated">Updated {longDay(article.updated)}</p></li>
+      ))}
+    </ul>
+  </section>
+</Page>

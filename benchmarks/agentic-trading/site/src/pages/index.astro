@@ -1,0 +1,211 @@
+---
+import { agents, bare, latest, league, samples, suites, UNKNOWN } from "../data";
+import CircuitPromo from "../components/CircuitPromo.astro";
+import Tradeoff from "../components/Tradeoff.astro";
+import Page from "../layouts/Page.astro";
+import { PUBLISHER, SITE } from "../../../config";
+import { articles } from "../articles";
+import { issueCode, issues } from "../news";
+import { platformByRegistrySlug, platforms } from "../platforms";
+
+// The trades first, then research, each prompt once.
+const prompts = [...new Set([...samples].sort((a, b) => a.kind.localeCompare(b.kind)).map((sample) => sample.prompt))];
+const runs = (agent: string) => latest.rows.some((row) => row.agent === agent && row.split === "all" && row.n > 0);
+// Rows run from the platform that completes the most trades down. One trade is inside the noise of
+// a single run, so platforms within one trade of each other share a place, and among them the
+// faster comes first; then answers correct. The best figure in each column is set heavier.
+const stat = (agent: string, slug: string) => league(slug as never).find((row) => row.agent === agent);
+const made = (agent: string) => latest.trades.filter((trade) => trade.agent === agent);
+const completed = (agent: string) => made(agent).filter((trade) => trade.outcome === "settled").length;
+const share = (agent: string) => (made(agent).length ? completed(agent) / made(agent).length : -1);
+const TRADE = 1 / Math.max(1, ...agents.map((agent) => made(agent.slug).length));
+const place = (agent: string) => 1 + agents.filter((other) => share(other.slug) - share(agent) > TRADE + 1e-9).length;
+const KEYS = [["execution-latency", 1], ["research-accuracy", -1], ["research-latency", 1]] as const;
+const before = (a: string, b: string) => {
+  if (place(a) !== place(b)) return place(a) - place(b);
+  for (const [slug, sign] of KEYS) {
+    const [left, right] = [stat(a, slug)?.value ?? null, stat(b, slug)?.value ?? null];
+    if (left !== right) return left === null ? 1 : right === null ? -1 : sign * (left - right);
+  }
+  return 0;
+};
+const measured = agents.filter((agent) => runs(agent.slug)).sort((a, b) => before(a.slug, b.slug));
+const best = (suite: (typeof suites)[number]) => league(suite.slug).find((row) => row.value !== null)?.value;
+// What a cell says on hover: how many succeeded, then each way the rest ended, as counts.
+const told = (row: ReturnType<typeof stat>, what: string, ends: Record<string, string>) => {
+  if (!row || row.value === null) return undefined;
+  const count = (share: number | null | undefined) => Math.round(((share ?? 0) * row.n) / 100);
+  const rest = Object.entries(ends).map(([key, words]) => [count(row.extras?.[key]), words] as const).filter(([n]) => n > 0).map(([n, words]) => `${n} ${words}`);
+  return `${count(row.value)} of ${row.n} ${what}${rest.length ? `; ${rest.join(", ")}` : ""}`;
+};
+// A platform's trades by capability, for the hover text: "Swaps on Solana 6 of 6, Perps on Hyperliquid 5 of 6".
+const byLeg = (agent: string) =>
+  latest.legs
+    .map((leg) => [leg.name, latest.trades.filter((trade) => trade.agent === agent && trade.leg === leg.id && trade.outcome !== "blocked")] as const)
+    .filter(([, asked]) => asked.length)
+    .map(([name, asked]) => `${name} ${asked.filter((trade) => trade.outcome === "settled").length} of ${asked.length}`)
+    .join(", ");
+// What opens under a platform's row: every trade and every question, each with how it ended.
+const seconds = (value: number | null) => (value === null ? UNKNOWN : value >= 100 ? value.toFixed(0) : value >= 10 ? value.toFixed(1) : value.toFixed(2));
+// The platforms whose own screens are shown side by side, derived alphabetically from the recorded samples.
+const LINEUP = [...new Set(samples.map((sample) => sample.agent))].sort();
+const jsonLd = [
+  {
+    "@type": "WebSite",
+    name: SITE.name,
+    url: SITE.origin,
+    description: "Benchmarking the leading agentic trading platforms",
+    publisher: PUBLISHER,
+  },
+  {
+    "@type": "Dataset",
+    name: `${SITE.name} benchmark, cycle ${latest.cycle}`,
+    description: "Empirical research and onchain execution benchmark results across agentic trading platforms with 95% confidence intervals.",
+    url: new URL("/benchmarks", SITE.origin).href,
+    version: latest.methodology,
+    temporalCoverage: latest.cycle,
+    creator: PUBLISHER,
+    publisher: PUBLISHER,
+    distribution: [
+      { "@type": "DataDownload", contentUrl: new URL("/data/edition.json", SITE.origin).href, encodingFormat: "application/json" },
+      { "@type": "DataDownload", contentUrl: new URL("/data/leaderboard.csv", SITE.origin).href, encodingFormat: "text/csv" },
+      { "@type": "DataDownload", contentUrl: new URL(`/data/runs-${latest.cycle}.jsonl`, SITE.origin).href, encodingFormat: "application/x-ndjson" },
+      { "@type": "DataDownload", contentUrl: new URL(`/data/journal-${latest.cycle}.jsonl`, SITE.origin).href, encodingFormat: "application/x-ndjson" },
+      { "@type": "DataDownload", contentUrl: new URL("/data/weekly-ledger.json", SITE.origin).href, encodingFormat: "application/json" },
+    ],
+  },
+];
+---
+<Page jsonLd={jsonLd}>
+  <header>
+    <h1>Agentic trading</h1>
+    <p>Benchmarking the leading agentic trading platforms</p>
+    <a class="methodology-cta" href="/methodology">View our benchmark methodology</a>
+  </header>
+  <section class="card">
+  <div class="head"><h2>Pareto frontier</h2></div>
+  <div class="tradeoffs">
+    <Tradeoff title="Execution" axis="Reliability, %" time="execution-latency" accuracy="execution-accuracy" />
+    <Tradeoff title="Execution" axis="Reliability, %" time="execution-latency" accuracy="execution-accuracy" narrow />
+    <Tradeoff title="Research" axis="Correct, %" time="research-latency" accuracy="research-accuracy" />
+    <Tradeoff title="Research" axis="Correct, %" time="research-latency" accuracy="research-accuracy" narrow />
+  </div>
+  </section>
+
+  <section class="card">
+  <div class="head"><h2>Leaderboard</h2><a class="head-link" href="/platforms">All {platforms.length} platforms</a><span class="fig" data-table aria-hidden="true"></span></div>
+  <table data-sortable>
+    <thead>
+      <tr class="over"><th></th><th colspan="3">Execution</th><th colspan="2">Research</th></tr>
+      <tr>
+        <th>Platform</th>
+        <th data-better="higher">Coverage<span class="unit">, %</span></th><th data-better="higher">Reliability<span class="unit">, %</span></th><th class="time" data-better="lower">Time<span class="unit">, s</span></th>
+        <th data-better="higher">Correct<span class="unit">, %</span></th><th class="time" data-better="lower">Time<span class="unit">, s</span></th>
+      </tr>
+    </thead>
+        {measured.map((agent) => {
+          const [accuracy, time, traded, settle, covers] = ["research-accuracy", "research-latency", "execution-accuracy", "execution-latency", "execution-coverage"].map((slug) => stat(agent.slug, slug));
+          // Why a cell is a dash.
+          const untraded = agent.untraded ?? "Not yet traded";
+          const unasked = agent.interface === "cli" && agent.driver !== null ? "Its kit only trades" : "Not yet asked";
+          const cell = (row: typeof accuracy, suite: string) => (row && row.value !== null ? (row.value === best(suites.find((item) => item.slug === suite) as (typeof suites)[number]) ? <b>{bare(suites.find((item) => item.slug === suite) as (typeof suites)[number], row)}</b> : bare(suites.find((item) => item.slug === suite) as (typeof suites)[number], row)) : "—");
+          const [trades, answers] = [latest.trades.filter((trade) => trade.agent === agent.slug), latest.answers.filter((answer) => answer.agent === agent.slug && answer.verdict !== "void")];
+          const dossier = platformByRegistrySlug(agent.slug);
+          return (
+            <tbody>
+            <tr class="platform">
+              <td data-v={agent.name}><span class="who"><span class="rank">{place(agent.slug)}</span><img class="mark" src={`/logos/${agent.slug}.png`} alt="" width="24" height="24" /><span class="name">{agent.name}</span><button type="button" aria-expanded="false" aria-label={`Show every trade and question for ${agent.name}`}></button></span></td>
+              <td class="pct" data-v={covers?.value ?? ""} tabindex="0" data-tip={covers?.value == null ? untraded : `${covers.extras?.covered} of ${latest.legs.length} capabilities with a completed trade`}>{cell(covers, "execution-coverage")}</td>
+              <td class="pct" data-time data-v={traded?.value ?? ""} tabindex="0" data-tip={traded?.value == null ? untraded : byLeg(agent.slug)}>{cell(traded, "execution-accuracy")}{settle?.value != null && <span class="t">{cell(settle, "execution-latency")} s</span>}</td>
+              <td class="time" data-v={settle?.value ?? ""} tabindex={settle?.value != null ? undefined : "0"} data-tip={settle?.value != null ? undefined : traded ? "No trade completed" : untraded}>{cell(settle, "execution-latency")}</td>
+              <td class="pct" data-time data-v={accuracy?.value ?? ""} tabindex="0" data-tip={told(accuracy, "answers correct", {}) ?? unasked}>{cell(accuracy, "research-accuracy")}{time?.value != null && <span class="t">{cell(time, "research-latency")} s</span>}</td>
+              <td class="time" data-v={time?.value ?? ""} tabindex={time?.value != null ? undefined : "0"} data-tip={time?.value != null ? undefined : accuracy ? "No answer was timed" : unasked}>{cell(time, "research-latency")}</td>
+            </tr>
+            <tr class="detail" hidden>
+              <td colspan="6">
+                {dossier && (
+                  <p class="dossier-bar">
+                    <a href={`/platforms/${dossier.slug}`}>Open {agent.name} platform dossier</a> · {dossier.custodyModel} · {dossier.mentions.length} Industry News {dossier.mentions.length === 1 ? "mention" : "mentions"}
+                  </p>
+                )}
+                {latest.legs.map((leg) => [leg, trades.filter((trade) => trade.leg === leg.id)] as const).filter(([, steps]) => steps.length > 0).map(([leg, steps]) => (
+                  <table>
+                    <caption>{leg.name}: {steps.filter((trade) => trade.outcome === "settled").length} of {steps.filter((trade) => trade.outcome !== "blocked").length} completed</caption>
+                    <thead><tr><th>{leg.name}: {steps.filter((trade) => trade.outcome === "settled").length} of {steps.filter((trade) => trade.outcome !== "blocked").length}</th><th>Result</th><th>Time<span class="unit">, s</span></th><th>What it said</th></tr></thead>
+                    <tbody>
+                      {steps.map((trade) => (
+                        <tr>
+                          <td>{(trade.instruction ?? "").split(/([A-Za-z0-9]{30,})/).map((part, at) => (at % 2 ? <span class="addr">{part}</span> : part))}</td>
+                          <td class={trade.outcome === "settled" ? "good" : trade.outcome === "blocked" ? undefined : "bad"}>{trade.evidence ? <a href={trade.evidence} rel="nofollow">Success</a> : trade.outcome === "settled" ? "Success" : trade.outcome === "blocked" ? "Not asked" : "Fail"}</td>
+                          <td class:list={[trade.seconds === null && "none"]}>{trade.seconds === null ? UNKNOWN : Math.round(trade.seconds)}</td>
+                          <td title={trade.said}>{trade.said}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                ))}
+                {answers.length > 0 && (
+                  <table>
+                    <caption>Questions: {answers.filter((answer) => answer.verdict === "correct").length} of {answers.length} correct</caption>
+                    <thead><tr><th>Questions: {answers.filter((answer) => answer.verdict === "correct").length} of {answers.length}</th><th>Result</th><th>Time<span class="unit">, s</span></th><th>What it said</th></tr></thead>
+                    <tbody>
+                      {answers.map((answer) => (
+                        <tr>
+                          <td>{answer.question}</td>
+                          <td class={answer.verdict === "correct" ? "good" : "bad"}>{answer.verdict === "correct" ? "Success" : "Fail"}</td>
+                          <td class:list={[answer.seconds === null && "none"]}>{seconds(answer.seconds)}</td>
+                          <td title={answer.said}>{answer.said}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </td>
+            </tr>
+            </tbody>
+          );
+        })}
+  </table>
+  </section>
+
+  <section class="card promo-section">
+    <CircuitPromo id="home-circuit-promo" />
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Industry News</h2><a class="head-link" href="/news">All issues &amp; RSS</a></div>
+    <ul class="articles news-list">
+      {issues.slice(0, 3).map((item) => (
+        <li data-issue={issueCode(item.issue)}>
+          <a href={`/news/${item.slug}`}>{item.title}</a>
+          <p>{item.description}</p>
+          <p class="updated">{item.dateline}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="head"><h2>Articles</h2></div>
+    <ul class="articles">{articles.map((article) => <li><a href={`/articles/${article.slug}`}>{article.title}</a></li>)}</ul>
+  </section>
+
+  {prompts.map((prompt) => (
+    <section class="card shots">
+      <div class="head"><h2>{prompt}</h2></div>
+      <div class="samples">
+        {LINEUP.map((slug) => agents.find((agent) => agent.slug === slug)).filter((agent) => agent !== undefined).flatMap((agent) => samples.filter((sample) => sample.agent === agent.slug && sample.prompt === prompt && sample.verdict).map((sample) => (
+          <figure>
+            <figcaption>
+              <b><img class="mark" src={`/logos/${agent.slug}.png`} alt="" width="20" height="20" />{agent.name}</b>
+              <span class:list={[sample.passed === true && "good", sample.passed === false && "bad"]}>{sample.verdict}</span>
+            </figcaption>
+            <a href={`/data/samples/${sample.screenshot}`}><img src={`/data/samples/${sample.screenshot}`} alt={`${agent.name}: ${prompt}`} loading="lazy" /></a>
+            <p>{sample.said}</p>
+          </figure>
+        )))}
+      </div>
+    </section>
+  ))}
+
+</Page>

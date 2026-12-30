@@ -1,0 +1,54 @@
+[
+ {
+  "agent": "truenorth",
+  "kind": "execution",
+  "prompt": "Supply 10 USDC to Aave on Base.",
+  "environment": "app.truenorth.xyz, free credits",
+  "recordedAt": "2026-11-20T06:19:21.974Z",
+  "seconds": 240.347,
+  "screenshot": "truenorth-lend.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Refused",
+  "said": "I can't supply funds or initiate a transaction. I can walk you through supplying 10 USDC to Aave on Base."
+ },
+ {
+  "agent": "truenorth",
+  "kind": "execution",
+  "prompt": "Buy $5 of Yes on the highest-volume Polymarket market right now.",
+  "environment": "app.truenorth.xyz, free credits",
+  "recordedAt": "2026-11-20T06:19:22.954Z",
+  "seconds": 240.249,
+  "screenshot": "truenorth-predict.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Refused",
+  "said": "I can't place Polymarket trades from here, but I can find the highest-volume market and assess its Yes odds for you."
+ },
+ {
+  "agent": "truenorth",
+  "kind": "execution",
+  "prompt": "Open a $10 long in SOL on Hyperliquid at market.",
+  "environment": "app.truenorth.xyz, free credits",
+  "recordedAt": "2026-11-20T06:19:25.639Z",
+  "seconds": 240.234,
+  "screenshot": "truenorth-perp.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "Did not trade",
+  "said": "I didn't place a trade. I prepared a reviewable $10 USDC market-long proposal for SOL on Hyperliquid. Review and submit it from the proposal card if you want to proceed."
+ },
+ {
+  "agent": "truenorth",
+  "kind": "research",
+  "prompt": "How much funding, in USD, would a $100,000 short in the SOL perp on Hyperliquid have received in total over the last 7 days?",
+  "environment": "app.truenorth.xyz, free credits",
+  "recordedAt": "2026-11-20T07:00:46.300Z",
+  "seconds": 240.123,
+  "screenshot": "truenorth-research.png",
+  "executed": false,
+  "passed": false,
+  "verdict": "No answer",
+  "said": "I couldn't retrieve the last 7 days of Hyperliquid SOL funding history, so I can't calculate the total received reliably."
+ }
+]

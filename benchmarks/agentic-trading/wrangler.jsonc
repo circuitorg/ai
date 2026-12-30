@@ -1,0 +1,9 @@
+{
+  // The site is static: the built page and its data files, served as they are.
+  "name": "agentic-trading",
+  "compatibility_date": "2026-11-01",
+  // Keep workers.dev disabled so the site is served only on its custom domain.
+  "workers_dev": false,
+  "routes": [{ "pattern": "agentictrading.xyz", "custom_domain": true }, { "pattern": "www.agentictrading.xyz", "custom_domain": true }],
+  "assets": { "directory": "./site/dist", "not_found_handling": "404-page" }
+}

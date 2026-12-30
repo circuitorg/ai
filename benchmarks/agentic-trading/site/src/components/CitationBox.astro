@@ -1,0 +1,77 @@
+---
+// Static, verifiable citation box (plain text, Markdown, and BibTeX) preserving edition dates and 95% intervals.
+type DownloadLink = { label: string; href: string };
+
+type Props = {
+  id?: string;
+  heading?: string;
+  plain: string;
+  markdown: string;
+  bibtex: string;
+  downloads?: DownloadLink[];
+};
+
+const { id = "cite", heading = "Cite this record", plain, markdown, bibtex, downloads = [] } = Astro.props;
+const boxId = `cite-box-${id.replace(/[^a-z0-9_-]/gi, "-")}`;
+---
+<section class="citation-box" id={id} data-citation-box={boxId} aria-labelledby={`${boxId}-title`}>
+  <div class="citation-head">
+    <h2 id={`${boxId}-title`}>{heading}</h2>
+    <div class="citation-controls">
+      <div class="citation-tabs" role="tablist" aria-label="Citation format">
+        <button type="button" class="citation-tab" role="tab" aria-selected="true" data-cite-fmt="plain">Text</button>
+        <button type="button" class="citation-tab" role="tab" aria-selected="false" data-cite-fmt="markdown">Markdown</button>
+        <button type="button" class="citation-tab" role="tab" aria-selected="false" data-cite-fmt="bibtex">BibTeX</button>
+      </div>
+      <button type="button" class="citation-copy" data-cite-copy>Copy</button>
+    </div>
+  </div>
+  <pre class="citation-pre" data-cite-panel="plain"><code>{plain}</code></pre>
+  <pre class="citation-pre" data-cite-panel="markdown" hidden><code>{markdown}</code></pre>
+  <pre class="citation-pre" data-cite-panel="bibtex" hidden><code>{bibtex}</code></pre>
+  {downloads.length > 0 && (
+    <p class="citation-downloads">
+      <span>Raw data:</span>
+      {downloads.map((item, idx) => (
+        <>{idx > 0 && " · "}<a href={item.href}>{item.label}</a></>
+      ))}
+    </p>
+  )}
+</section>
+<script is:inline>
+  if (!window.__atxCitationBound) {
+    window.__atxCitationBound = true;
+    document.addEventListener("click", (event) => {
+      const tab = event.target.closest("button[data-cite-fmt]");
+      if (tab) {
+        const box = tab.closest("[data-citation-box]");
+        if (!box) return;
+        const fmt = tab.getAttribute("data-cite-fmt");
+        for (const other of box.querySelectorAll("button[data-cite-fmt]")) {
+          other.setAttribute("aria-selected", String(other === tab));
+        }
+        for (const panel of box.querySelectorAll("[data-cite-panel]")) {
+          panel.hidden = panel.getAttribute("data-cite-panel") !== fmt;
+        }
+        return;
+      }
+      const copyBtn = event.target.closest("button[data-cite-copy]");
+      if (!copyBtn) return;
+      const box = copyBtn.closest("[data-citation-box]");
+      if (!box) return;
+      const activePanel = box.querySelector("[data-cite-panel]:not([hidden]) code");
+      if (!activePanel) return;
+      const text = activePanel.textContent || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          copyBtn.textContent = "Copied";
+          copyBtn.dataset.copied = "1";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+            delete copyBtn.dataset.copied;
+          }, 1400);
+        }).catch(() => {});
+      }
+    });
+  }
+</script>

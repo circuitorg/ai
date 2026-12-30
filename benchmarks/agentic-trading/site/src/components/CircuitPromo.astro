@@ -1,0 +1,33 @@
+---
+// Clearly-labeled operator cross-promotion module for Selv Labs and Circuit.
+// Uses uniform 1px hairline borders, quiet panel surface, and zero accent fills
+// so benchmark results and the page's primary CTA stay visually dominant.
+import { OPERATOR } from "../../../config";
+
+type Props = {
+  id?: string;
+  compact?: boolean;
+};
+
+const { id = "circuit-operator-note", compact = false } = Astro.props;
+---
+<aside class:list={["promo-box", compact && "promo-compact"]} id={id} aria-labelledby={`${id}-title`}>
+  <div class="promo-meta">
+    <span>Published by {OPERATOR.name} · Operator note</span>
+    <a href="/disclosure">Editorial disclosure</a>
+  </div>
+  <h2 class="promo-title" id={`${id}-title`}>Run non-custodial trading agents on Circuit</h2>
+  <p class="promo-copy">
+    {OPERATOR.name} operates this benchmark and builds <a href={OPERATOR.circuitUrl}>Circuit</a>, a non-custodial autonomous trading agent platform for Hyperliquid, Polymarket, Aave, Solana, and EVM chains. Using Circuit is free with no subscription, keys stay sealed in attested hardware enclaves, and live strategy performance is published in verifiable reports.
+  </p>
+  <div class="promo-actions">
+    <a class="promo-primary" href={OPERATOR.appUrl}>Open Circuit App</a>
+    <span class="promo-links">
+      <a href={OPERATOR.circuitUrl}>Explore Circuit</a>
+      <a href={OPERATOR.safetyUrl}>Safety architecture</a>
+      <a href={OPERATOR.strategiesUrl}>Live strategy reports</a>
+      <a href={OPERATOR.docsUrl}>Docs</a>
+      <a href={OPERATOR.aiRepoUrl}>circuitorg/ai</a>
+    </span>
+  </div>
+</aside>

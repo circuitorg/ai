@@ -1,0 +1,38 @@
+{
+  "name": "agentic-trading",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.3",
+  "scripts": {
+    "validate": "bun pipeline/validate.ts",
+    "spec": "bun pipeline/spec.ts",
+    "edition": "bun pipeline/edition.ts",
+    "site-data": "bun pipeline/publish.ts",
+    "verify": "bun pipeline/verify.ts",
+    "replay": "bun harness/replay.ts",
+    "data": "bun run validate && bun run edition && bun run site-data",
+    "dev": "astro dev --root site",
+    "build": "astro build --root site",
+    "leak-check": "bun pipeline/leak-check.ts",
+    "test": "bun test pipeline/indexnow.test.ts pipeline/news-parse.test.ts pipeline/leak-check.test.ts",
+    "tools": "bun harness/tools.ts",
+    "measure": "bun harness/run.ts",
+    "weekly": "bun harness/weekly.ts",
+    "check": "bun run validate && bun run site-data && bun run verify && bun run replay && bun run test && tsc --noEmit && astro sync --root site && astro-check --root site && bun run build && bun run leak-check"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.10.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@solana/spl-token": "^0.4.15",
+    "@solana/web3.js": "1",
+    "astro": "^7.4.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/bun": "^1.4.4",
+    "playwright-core": "^1.65.1",
+    "typescript": "6",
+    "viem": "^2.58.1"
+  }
+}

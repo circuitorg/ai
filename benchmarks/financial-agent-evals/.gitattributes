@@ -1,0 +1,5 @@
+# Keep GitHub primary language detection strictly TypeScript
+fixtures/** linguist-vendored
+results/** linguist-vendored
+*.json linguist-vendored
+MANIFEST.sha256 linguist-generated

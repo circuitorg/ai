@@ -1,0 +1,10 @@
+{
+  "schema": "circuit-canary-wallets/v1",
+  "track": "Track C (Live On-Chain Canary)",
+  "status": "pending_wallet_approval",
+  "proposed_budget_usd": "$600-$1,000",
+  "proposed_wallet_count": "4-6 isolated read-only-viewable canary wallets ($100-$250 each)",
+  "approved_by_owner": false,
+  "wallets": [],
+  "policy_note": "Track C stays empty ($0 real money deployed) until the repository owner explicitly approves canary funding and publishes read-only explorer addresses. Track A (deterministic replay) and Track B (live paper) are active now."
+}

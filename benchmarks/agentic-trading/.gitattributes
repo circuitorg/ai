@@ -1,0 +1,8 @@
+# Keep GitHub language statistics focused on TypeScript verification & harness source
+site/public/data/** linguist-vendored
+samples/** linguist-vendored
+measured/** linguist-generated
+journal/** linguist-generated
+editions/** linguist-generated
+manifests/** linguist-generated
+*.html linguist-vendored

@@ -1,0 +1,75 @@
+---
+import { PUBLISHER, SITE } from "../../../../config";
+import { day } from "../../articles";
+import { issueCode, issues, latestNewsDate } from "../../news";
+import { weeklyLedgerRows } from "../../platforms";
+import Page from "../../layouts/Page.astro";
+
+const description = "Weekly dispatches on agentic trading platforms, venue APIs, benchmarks, regulation, and security incidents.";
+const earliestPublished = issues.at(-1) ? day(issues.at(-1)!.published) : undefined;
+const latestPublished = latestNewsDate();
+const temporalCoverage = earliestPublished && latestPublished ? `${earliestPublished}/${latestPublished}` : latestPublished;
+
+const jsonLd = [
+  {
+    "@type": "CollectionPage",
+    name: "Industry News",
+    description,
+    url: new URL("/news", SITE.origin).href,
+    publisher: PUBLISHER,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: issues.length,
+      itemListElement: issues.map((item, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: `${item.title} (${item.dateline})`,
+        url: new URL(`/news/${item.slug}`, SITE.origin).href,
+      })),
+    },
+  },
+  {
+    "@type": "Dataset",
+    name: `${SITE.name} Weekly Industry Ledger`,
+    description: "Structured weekly log of shipped trading-agent releases, venue API updates, regulatory rules, and security incidents extracted from Industry News dispatches.",
+    url: new URL("/news#ledger", SITE.origin).href,
+    creator: PUBLISHER,
+    publisher: PUBLISHER,
+    ...(temporalCoverage ? { temporalCoverage } : {}),
+    distribution: [
+      {
+        "@type": "DataDownload",
+        contentUrl: new URL("/data/weekly-ledger.json", SITE.origin).href,
+        encodingFormat: "application/json",
+      },
+      {
+        "@type": "DataDownload",
+        contentUrl: new URL("/data/weekly-ledger.csv", SITE.origin).href,
+        encodingFormat: "text/csv",
+      },
+    ],
+  },
+];
+---
+<Page title="Industry News" description={description} path="/news" jsonLd={jsonLd}>
+  <header>
+    <h1>Industry News</h1>
+    <p>Weekly dispatches on agentic trading platforms, venue APIs, benchmarks, regulation, and incidents. Tracked platform mentions roll into <a href="/platforms">living platform dossiers</a>.</p>
+  </header>
+  <section class="card">
+    <div class="head"><h2>Issues</h2><a class="head-link" href="/news/rss.xml">RSS 2.0</a></div>
+    <ul class="articles news-list">
+      {issues.map((item) => (
+        <li data-issue={issueCode(item.issue)}>
+          <a href={`/news/${item.slug}`}>{item.title}</a>
+          <p>{item.description}</p>
+          <p class="updated">{item.dateline} · {item.parsed.items.length} items</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <section class="card" id="ledger">
+    <div class="head"><h2>Weekly ledger dataset</h2><a class="head-link" href="/platforms">Tracked platforms</a></div>
+    <p class="ledger-note">Every issue's top summary table ({weeklyLedgerRows.length} entries across {issues.length} issues) is published as machine-readable <a href="/data/weekly-ledger.json"><code>weekly-ledger.json</code></a> and <a href="/data/weekly-ledger.csv"><code>weekly-ledger.csv</code></a>.</p>
+  </section>
+</Page>

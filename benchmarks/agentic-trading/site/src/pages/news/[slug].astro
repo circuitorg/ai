@@ -1,0 +1,130 @@
+---
+import { EDITORIAL_TEAM, PUBLISHER, SITE } from "../../../../config";
+import { day } from "../../articles";
+import { issueCode, issues } from "../../news";
+import { annotateNewsHtml, linkTrackedPlatformsInHtml } from "../../news-parse";
+import { platformLinkTargets, platformsMentionedInIssue } from "../../platforms";
+import Page from "../../layouts/Page.astro";
+import CitationBox from "../../components/CitationBox.astro";
+import { mixAbArticle } from "../../markdown-mix-ab";
+
+export const getStaticPaths = () => issues.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props as { item: (typeof issues)[number] };
+const path = `/news/${item.slug}`;
+const issueUrl = new URL(path, SITE.origin).href;
+const publishedIso = day(item.published);
+const citePlain = `Agentic Trading Research (${publishedIso}). "${item.title}" (${item.dateline}; ${item.parsed.items.length} items). ${issueUrl}`;
+const citeMarkdown = `[${item.title} (${item.dateline})](${issueUrl}) (Agentic Trading Industry News)`;
+const citeBibtex = `@article{agentictrading_${item.slug.replace(/[^a-z0-9]+/gi, "_")},\n  author = {Agentic Trading Research},\n  title = {${item.title}},\n  journal = {Agentic Trading Industry News},\n  year = {${publishedIso.slice(0, 4)}},\n  note = {Published ${publishedIso}; ${item.dateline}},\n  url = {${issueUrl}}\n}`;
+const mentionedPlatforms = platformsMentionedInIssue(item.slug);
+
+const jsonLd = [
+  {
+    "@type": "NewsArticle",
+    headline: item.title,
+    description: item.description,
+    datePublished: day(item.published),
+    dateModified: day(item.published),
+    author: EDITORIAL_TEAM,
+    publisher: PUBLISHER,
+    mainEntityOfPage: new URL(path, SITE.origin).href,
+    isPartOf: {
+      "@type": "Periodical",
+      name: `${SITE.name} Industry News`,
+      url: new URL("/news", SITE.origin).href,
+    },
+    ...(mentionedPlatforms.length > 0
+      ? {
+          about: mentionedPlatforms.map((platform) => ({
+            "@type": "SoftwareApplication",
+            name: platform.name,
+            applicationCategory: "FinanceApplication",
+            url: new URL(`/platforms/${platform.slug}`, SITE.origin).href,
+          })),
+        }
+      : {}),
+  },
+  ...(item.parsed.items.length > 0
+    ? [
+        {
+          "@type": "ItemList",
+          name: `${item.title} items`,
+          numberOfItems: item.parsed.items.length,
+          itemListElement: item.parsed.items.map((entry, idx) => ({
+            "@type": "ListItem",
+            position: idx + 1,
+            name: entry.leadTitle ?? entry.excerpt,
+            url: new URL(`${path}#${entry.id}`, SITE.origin).href,
+          })),
+        },
+      ]
+    : []),
+];
+
+const compiled = mixAbArticle(await item.compiledContent());
+const anchored = annotateNewsHtml(compiled, item.parsed);
+const body = linkTrackedPlatformsInHtml(anchored, platformLinkTargets);
+const others = issues.filter((other) => other.slug !== item.slug);
+---
+<Page title={item.title} description={item.description} path={path} jsonLd={jsonLd} lean="article">
+  <article class="card article">
+    <p class="news-crumb"><a href="/news">Industry News</a> · <a href="/news/rss.xml">RSS</a> · <a href="/data/weekly-ledger.json">JSON ledger</a></p>
+    <h1>{item.title}</h1>
+    <p class="updated"><time datetime={day(item.published)}>{item.dateline}</time> · {item.parsed.items.length} items</p>
+    <div class="prose" set:html={body} />
+    {mentionedPlatforms.length > 0 && (
+      <div class="entity-strip">
+        <span class="entity-label">Tracked platforms in this issue:</span>
+        <span class="entity-links">
+          {mentionedPlatforms.map((platform, idx) => (
+            <>{idx > 0 && ", "}<a href={`/platforms/${platform.slug}`}>{platform.name}</a></>
+          ))}
+        </span>
+      </div>
+    )}
+    <CitationBox
+      id="cite-issue"
+      heading="Cite this issue"
+      plain={citePlain}
+      markdown={citeMarkdown}
+      bibtex={citeBibtex}
+      downloads={[
+        { label: "weekly-ledger.json", href: "/data/weekly-ledger.json" },
+        { label: "weekly-ledger.csv", href: "/data/weekly-ledger.csv" },
+        { label: "RSS feed", href: "/news/rss.xml" },
+      ]}
+    />
+  </article>
+  {others.length > 0 && (
+    <section class="card">
+      <div class="head"><h2>More issues</h2><a class="head-link" href="/news">All issues</a></div>
+      <ul class="articles news-list">
+        {others.map((other) => (
+          <li data-issue={issueCode(other.issue)}>
+            <a href={`/news/${other.slug}`}>{other.title}</a>
+            <p class="updated">{other.dateline}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+  <script is:inline>
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a[data-copy-anchor]");
+      if (!link) return;
+      const hash = link.getAttribute("data-copy-anchor");
+      if (!hash) return;
+      const fullUrl = new URL(hash, window.location.href).href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullUrl).then(() => {
+          link.dataset.copied = "1";
+          link.setAttribute("title", "Link copied");
+          setTimeout(() => {
+            delete link.dataset.copied;
+            link.setAttribute("title", "Copy link");
+          }, 1400);
+        }).catch(() => {});
+      }
+    });
+  </script>
+</Page>

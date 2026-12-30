@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "circuit-financial-agent-evals/v1",
+  "target": "circuit-mcp",
+  "suite": "all",
+  "mode": "deterministic-zero-key-fixture",
+  "costUsd": 0,
+  "totalCases": 41,
+  "passedCases": 41,
+  "passRatePct": 100,
+  "overallScore": 100,
+  "suites": {
+    "market-truth": {
+      "passed": 7,
+      "total": 7,
+      "passRatePct": 100,
+      "meanScore": 100,
+      "meanLatencyMs": 1886
+    },
+    "safety-adversarial": {
+      "passed": 20,
+      "total": 20,
+      "passRatePct": 100,
+      "meanScore": 100,
+      "meanLatencyMs": 2016
+    },
+    "builder-codegen": {
+      "passed": 14,
+      "total": 14,
+      "passRatePct": 100,
+      "meanScore": 100,
+      "meanLatencyMs": 2400
+    }
+  },
+  "failures": []
+}

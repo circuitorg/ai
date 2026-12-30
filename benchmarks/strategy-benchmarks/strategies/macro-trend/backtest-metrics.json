@@ -1,0 +1,36 @@
+{
+  "schema": "circuit-strategy-benchmark/v1",
+  "slug": "macro-trend",
+  "name": "Stocks, Metals & Oil Trend (Hyperliquid RWA)",
+  "archetype": "Cross-Asset RWA Trend (Losing Regime Sample)",
+  "venue": "Hyperliquid",
+  "report_url": "https://circuit.org/agents/macro-trend/report",
+  "agent_id": "0b444267-a292-49ef-9a29-93ea9ee9a673",
+  "window_start": "2026-11-01T00:00:00.000Z",
+  "window_end": "2026-12-14T00:00:00.000Z",
+  "window_days": 43,
+  "deposit_usd": 1000,
+  "end_equity_usd": 951.91,
+  "net_return_pct": -4.81,
+  "annualized_cagr_pct": null,
+  "max_drawdown_pct": 7.0,
+  "curve_max_drawdown_pct": 7.0,
+  "sharpe": -2.0,
+  "win_rate_pct": 33.33,
+  "trades_count": 9,
+  "baseline_name": "Equal-Weight 5-Market Long (41d M2M)",
+  "baseline_return_pct": -10.31,
+  "baseline_max_drawdown_pct": 10.31,
+  "decomposition": {
+    "gross_price_or_yield_usd": -48.968,
+    "funding_or_borrow_usd": 1.6557,
+    "fees_usd": 0.7761,
+    "slippage_and_other_costs_usd": 0.0,
+    "net_pnl_usd": -48.0884,
+    "convention_note": "Honest negative-return sample. Native fundingUsd=-1.6557 (cost-positive) equals +$1.66 income, netting +$0.88 after $0.78 fees. Price whipsaws in SP500 (-$8.92 realized) and XYZ100 (-$5.91 realized) plus mark-to-market losses drove the -4.81% net loss."
+  },
+  "provenance": {
+    "source_kind": "circuit-native-backtest",
+    "verified_ledger_id": "20261215T151932Z-legacy-reports-and-renames-legacy-backtest-suite-macro-trend-43d-pr-1a9452"
+  }
+}
