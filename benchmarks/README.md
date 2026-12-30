@@ -22,7 +22,7 @@ bun run verify
 | Pillar | Path | What It Measures | Offline Verification |
 | --- | --- | --- | --- |
 | **Execution & research speed** | [`benchmarks/agentic-trading`](./agentic-trading) | Live market Q&A accuracy and real-money execution speed (`22/22` trades in `6.24s` median) across 14 trading agents and MCP servers, with raw JSONL logs and 95% confidence intervals ([agentictrading.xyz/benchmarks](https://agentictrading.xyz/benchmarks)). | `cd agentic-trading && bun run validate && bun run verify` |
-| **Strategy & venue truth** | [`benchmarks/strategy-benchmarks`](./strategy-benchmarks) | Deterministic replay accounting (gross price/yield, funding/borrow carry, fees, slippage, max drawdown) and live paper reconciliation across 6 flagship strategies, including losing regimes and failure modes ([benchmarks.circuit.org](https://benchmarks.circuit.org)). | `cd strategy-benchmarks && bun run verify` |
+| **Strategy & venue truth** | [`benchmarks/strategy-benchmarks`](./strategy-benchmarks) | Deterministic replay accounting (gross price/yield, funding/borrow carry, fees, slippage, max drawdown) and live paper reconciliation across 6 flagship strategies, including losing regimes and failure modes ([circuit.org/benchmarks](https://circuit.org/benchmarks)). | `cd strategy-benchmarks && bun run verify` |
 | **Agent safety & codegen evals** | [`benchmarks/financial-agent-evals`](./financial-agent-evals) | Deterministic zero-key evaluation suite (`41` zero-key tasks covering market truth, strategy codegen, and adversarial safety refusals; `100.0/100` Circuit MCP vs `40.2/100` unpatched baseline). | `cd financial-agent-evals && bun run verify` |
 
 ## Transparency & Reproducibility

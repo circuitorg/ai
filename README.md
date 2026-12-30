@@ -14,7 +14,7 @@ Circuit is a self-custodial trading platform for AI assistants and deterministic
 
 This repository is the open-source home for Circuit's MCP manifests ([`server.json`](./server.json), [`smithery.yaml`](./smithery.yaml), [`.mcp.json`](./.mcp.json)), AI agent plugins ([Claude Code](./.claude-plugin/marketplace.json), [Cursor](./.cursor-plugin/plugin.json), [Gemini CLI](./gemini-extension.json)), [official agent skills](./skills), [reference examples](./examples), and [open benchmarks](./benchmarks). [Selv Labs, Inc.](https://selvlabs.com) maintains the trading engine, web app, hardware-enclave key service, and Circuit CLI privately.
 
-[Website](https://circuit.org) · [App](https://app.circuit.org) · [Docs](https://docs.circuit.org) · [Benchmarks](https://benchmarks.circuit.org) · [Partner API](https://circuit.org/agentic-trading-api) · [Pricing](https://circuit.org/pricing) · [Safety](https://circuit.org/articles/safety) · [X (@CircuitAI)](https://x.com/CircuitAI) · [Telegram](https://t.me/circuitorg)
+[Website](https://circuit.org) · [App](https://app.circuit.org) · [Docs](https://docs.circuit.org) · [Benchmarks](https://circuit.org/benchmarks) · [Partner API](https://circuit.org/agentic-trading-api) · [Pricing](https://circuit.org/pricing) · [Safety](https://circuit.org/articles/safety) · [X (@CircuitAI)](https://x.com/CircuitAI) · [Telegram](https://t.me/circuitorg)
 
 **Live Registries:** [Official MCP Registry (`io.github.circuitorg/circuit`)](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.circuitorg%2Fcircuit/versions/latest) · [skills.sh (`circuitorg/ai`)](https://skills.sh/circuitorg/ai) · [Glama MCP Connector](https://glama.ai/mcp/connectors/io.github.circuitorg/circuit) · [Awesome MCP Servers (`circuit-mcp`)](https://mcpservers.org/servers/circuit-mcp)
 
@@ -128,7 +128,7 @@ See [`examples/btc-momentum`](./examples/btc-momentum) for a minimal reference s
 All three reproducible Circuit benchmark suites live together under [`benchmarks/`](./benchmarks) so every number can be verified offline from a single clone:
 
 - **Execution & research speed** ([`benchmarks/agentic-trading`](./benchmarks/agentic-trading)): live Q&A and real-money trade speed (`22/22` trades in `6.24s` median) across 14 trading agents and MCP servers ([agentictrading.xyz/benchmarks](https://agentictrading.xyz/benchmarks)).
-- **Strategy & venue truth** ([`benchmarks/strategy-benchmarks`](./benchmarks/strategy-benchmarks)): fee-, funding-, slippage-, and drawdown-decomposed replay plus live paper reconciliation across 6 flagship strategies ([benchmarks.circuit.org](https://benchmarks.circuit.org)).
+- **Strategy & venue truth** ([`benchmarks/strategy-benchmarks`](./benchmarks/strategy-benchmarks)): fee-, funding-, slippage-, and drawdown-decomposed replay plus live paper reconciliation across 6 flagship strategies ([circuit.org/benchmarks](https://circuit.org/benchmarks)).
 - **Agent safety & codegen evals** ([`benchmarks/financial-agent-evals`](./benchmarks/financial-agent-evals)): deterministic zero-key benchmark covering market truth, strategy codegen, and adversarial safety refusals.
 
 Verify offline in one command (zero API keys):
