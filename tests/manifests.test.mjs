@@ -14,8 +14,6 @@ const MCP_URL = "https://api.circuit.org/mcp";
 test("all MCP and plugin manifests share the same version, repo URL, and MCP endpoint", () => {
   const server = readJson("server.json");
   const mcp = readJson(".mcp.json");
-  const claudePlugin = readJson(".claude-plugin/plugin.json");
-  const claudeMarketplace = readJson(".claude-plugin/marketplace.json");
   const cursorPlugin = readJson(".cursor-plugin/plugin.json");
   const geminiExt = readJson("gemini-extension.json");
   const smithery = readText("smithery.yaml");
@@ -30,18 +28,6 @@ test("all MCP and plugin manifests share the same version, repo URL, and MCP end
 
   assert.equal(mcp.mcpServers.circuit.type, "http");
   assert.equal(mcp.mcpServers.circuit.url, MCP_URL);
-
-  assert.equal(claudePlugin.version, version);
-  assert.equal(claudePlugin.repository, REPO_URL);
-  assert.equal(claudePlugin.mcpServers, "./.mcp.json");
-  assert.ok(fileExists(claudePlugin.icon), `missing Claude plugin icon: ${claudePlugin.icon}`);
-  assert.ok(fileExists(claudePlugin.skills), `missing Claude plugin skills dir: ${claudePlugin.skills}`);
-
-  assert.equal(claudeMarketplace.metadata.version, version);
-  assert.equal(claudeMarketplace.plugins.length, 1);
-  assert.equal(claudeMarketplace.plugins[0].name, claudePlugin.name);
-  assert.equal(claudeMarketplace.plugins[0].version, version);
-  assert.equal(claudeMarketplace.plugins[0].repository, REPO_URL);
 
   assert.equal(cursorPlugin.version, version);
   assert.equal(cursorPlugin.repository, REPO_URL);

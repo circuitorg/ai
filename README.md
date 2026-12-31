@@ -12,7 +12,7 @@
 
 Circuit is a self-custodial trading platform for AI assistants and deterministic TypeScript agents. Connect an assistant over the Model Context Protocol (MCP), build agents with [Builder](https://app.circuit.org) or the [Circuit CLI](https://docs.circuit.org/agent-developers/getting-started/installation), test eligible strategies in paper trading or backtests, and run them on live markets.
 
-This repository is the open-source home for Circuit's MCP manifests ([`server.json`](./server.json), [`smithery.yaml`](./smithery.yaml), [`.mcp.json`](./.mcp.json)), AI agent plugins ([Claude Code](./.claude-plugin/marketplace.json), [Cursor](./.cursor-plugin/plugin.json), [Gemini CLI](./gemini-extension.json)), [official agent skills](./skills), and [reference examples](./examples). [Selv Labs, Inc.](https://selvlabs.com) maintains the trading engine, web app, hardware-enclave key service, and Circuit CLI privately.
+This repository is the open-source home for Circuit's MCP manifests ([`server.json`](./server.json), [`smithery.yaml`](./smithery.yaml), [`.mcp.json`](./.mcp.json)), AI agent plugins ([Cursor](./.cursor-plugin/plugin.json), [Gemini CLI](./gemini-extension.json)), [official agent skills](./skills), and [reference examples](./examples). [Selv Labs, Inc.](https://selvlabs.com) maintains the trading engine, web app, hardware-enclave key service, and Circuit CLI privately.
 
 [Website](https://circuit.org) · [App](https://app.circuit.org) · [Docs](https://docs.circuit.org) · [Partner API](https://circuit.org/agentic-trading-api) · [Pricing](https://circuit.org/pricing) · [Safety](https://circuit.org/articles/safety) · [X (@CircuitAI)](https://x.com/CircuitAI) · [Telegram](https://t.me/circuitorg)
 
@@ -80,12 +80,6 @@ The MCP server exposes four tools backed by Circuit's Partner API (`/partner/v0.
 
 Give any compatible AI assistant structured instructions for trading over Circuit MCP and exploring strategy rules visually.
 
-**Claude Code** (bundles the remote MCP server and both skills):
-
-```text
-/plugin install circuit --marketplace circuitorg/ai
-```
-
 **Gemini CLI** (bundles the remote OAuth MCP server and skills):
 
 ```bash
@@ -96,7 +90,7 @@ gemini extensions install https://github.com/circuitorg/ai
 
 Add `https://api.circuit.org/mcp` as a remote MCP server in Cursor or install the bundled skills with `npx skills add circuitorg/ai`.
 
-**Any Agent Skills client** (Codex, Cursor, Claude Code, and others; indexed on [skills.sh/circuitorg/ai](https://skills.sh/circuitorg/ai)):
+**Any Agent Skills client** (Codex, Cursor, and others; indexed on [skills.sh/circuitorg/ai](https://skills.sh/circuitorg/ai)):
 
 ```bash
 npx skills add circuitorg/ai

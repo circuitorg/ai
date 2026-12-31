@@ -17,7 +17,7 @@ Open an [issue](https://github.com/circuitorg/ai/issues/new) for:
 Pull requests are welcome for:
 - Improvements or fixes to `skills/*/SKILL.md`
 - New or improved reference examples under `examples/`
-- Documentation clarity in `README.md` or manifests (`server.json`, `smithery.yaml`, `.mcp.json`, `.claude-plugin/`, `.cursor-plugin/`, `gemini-extension.json`)
+- Documentation clarity in `README.md` or manifests (`server.json`, `smithery.yaml`, `.mcp.json`, `.cursor-plugin/`, `gemini-extension.json`)
 
 Keep changes focused, concrete, and aligned with Circuit's actual MCP and SDK behavior.
 
